@@ -354,7 +354,8 @@
     .dock span {
       width: 58px;
       height: 58px;
-      border-radius: 17px;
+      border-radius: 23%;
+      overflow: hidden;
       display: grid;
       place-items: center;
       font-size: 28px;
@@ -543,7 +544,8 @@
     .mini-icon {
       width: 46px;
       height: 46px;
-      border-radius: 13px;
+      border-radius: 23%;
+      overflow: hidden;
       display: grid;
       place-items: center;
       font-size: 23px;
@@ -971,7 +973,8 @@
     .app-icon {
       width: 62px;
       height: 62px;
-      border-radius: 18px;
+      border-radius: 23%;
+      overflow: hidden;
       display: grid;
       place-items: center;
       font-size: 31px;
@@ -983,6 +986,16 @@
     }
 
     .app:hover .app-icon { transform: scale(1.07) rotate(-6deg); }
+
+    /* Real App Store icons fill their tile */
+    .dock img,
+    .mini-icon img,
+    .app-icon img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
     .badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 
@@ -1375,7 +1388,7 @@
       .filters::-webkit-scrollbar { display: none; }
       .apps-head { gap: 20px; }
       .dock { gap: 10px; margin-top: 48px; max-width: 320px; }
-      .dock span { width: 52px; height: 52px; border-radius: 15px; font-size: 25px; }
+      .dock span { width: 52px; height: 52px; font-size: 25px; }
       .stat { padding: 24px 20px; }
       .post-app { padding: 10px; gap: 12px; }
       .book-cover { width: 210px; }
@@ -1492,9 +1505,9 @@
       </div>
 
       <div class="dock reveal" style="--d:.32s" aria-hidden="true">
-        <span style="--i:0;--c1:#7c4dff;--c2:#c86bff">🪙</span>
-        <span style="--i:1;--c1:#ff7a3d;--c2:#ffb547">⚡</span>
-        <span style="--i:2;--c1:#2f7bff;--c2:#5cc8ff">🏋️</span>
+        <span style="--i:0;--c1:#ff9a1f;--c2:#ffcf4a"><img src="assets/icons/beat-the-odds.jpg" width="192" height="192" alt="" decoding="async" /></span>
+        <span style="--i:1;--c1:#ff2d7a;--c2:#ff8a00"><img src="assets/icons/simplycal.jpg" width="192" height="192" alt="" decoding="async" /></span>
+        <span style="--i:2;--c1:#34c759;--c2:#a3e635"><img src="assets/icons/liftlog.jpg" width="192" height="192" alt="" decoding="async" /></span>
         <span style="--i:3;--c1:#ff3d6e;--c2:#ff8a5c">🎲</span>
         <span style="--i:4;--c1:#16a34a;--c2:#6ee7a0">♟️</span>
         <span style="--i:5;--c1:#f59e0b;--c2:#fcd34d">🖨️</span>
@@ -1556,7 +1569,7 @@
 
             <ul class="post-apps">
               <li class="post-app">
-                <span class="mini-icon" style="--c1:#7c4dff;--c2:#c86bff" aria-hidden="true">🪙</span>
+                <span class="mini-icon" style="--c1:#ff9a1f;--c2:#ffcf4a" aria-hidden="true"><img src="assets/icons/beat-the-odds.jpg" width="192" height="192" alt="" decoding="async" /></span>
                 <span class="post-app-text">
                   <span class="post-app-name">Beat the Odds</span><br />
                   <span class="post-app-sub">Game<span class="hide-sm"> · iPhone &amp; iPhone Duo</span></span>
@@ -1564,7 +1577,7 @@
                 <a class="get" href="https://apps.apple.com/no/app/beat-the-odds-coin-flipper/id6761764348" target="_blank" rel="noopener noreferrer" aria-label="Get Beat the Odds free on the App Store">Free</a>
               </li>
               <li class="post-app">
-                <span class="mini-icon" style="--c1:#ff7a3d;--c2:#ffb547" aria-hidden="true">⚡</span>
+                <span class="mini-icon" style="--c1:#ff2d7a;--c2:#ff8a00" aria-hidden="true"><img src="assets/icons/simplycal.jpg" width="192" height="192" alt="" decoding="async" /></span>
                 <span class="post-app-text">
                   <span class="post-app-name">SimplyCal</span><br />
                   <span class="post-app-sub">Health<span class="hide-sm"> · iPhone &amp; iPhone Duo</span></span>
@@ -1572,7 +1585,7 @@
                 <a class="get" href="https://apps.apple.com/no/app/simplycal/id6763246649" target="_blank" rel="noopener noreferrer" aria-label="Get SimplyCal free on the App Store">Free</a>
               </li>
               <li class="post-app">
-                <span class="mini-icon" style="--c1:#2f7bff;--c2:#5cc8ff" aria-hidden="true">🏋️</span>
+                <span class="mini-icon" style="--c1:#34c759;--c2:#a3e635" aria-hidden="true"><img src="assets/icons/liftlog.jpg" width="192" height="192" alt="" decoding="async" /></span>
                 <span class="post-app-text">
                   <span class="post-app-name">LiftLog</span><br />
                   <span class="post-app-sub">Fitness<span class="hide-sm"> · iPhone &amp; iPhone Duo</span></span>
@@ -1661,9 +1674,9 @@
         </div>
 
         <div class="app-grid">
-          <article class="app app-ios reveal" data-cat="ios game" style="--c1:#7c4dff;--c2:#c86bff;--glow:rgba(139,92,255,.32);--d:0s">
+          <article class="app app-ios reveal" data-cat="ios game" style="--c1:#ff9a1f;--c2:#ffcf4a;--glow:rgba(255,154,31,.3);--d:0s">
             <div class="app-top">
-              <div class="app-icon" aria-hidden="true">🪙</div>
+              <div class="app-icon" aria-hidden="true"><img src="assets/icons/beat-the-odds.jpg" width="192" height="192" alt="" decoding="async" /></div>
               <div class="badges">
                 <span class="badge badge-free">Free on iOS</span>
                 <span class="badge badge-duo"><svg class="icon" aria-hidden="true"><use href="#i-fold" /></svg>iPhone Duo</span>
@@ -1678,9 +1691,9 @@
             </div>
           </article>
 
-          <article class="app app-ios reveal" data-cat="ios health" style="--c1:#ff7a3d;--c2:#ffb547;--glow:rgba(255,122,61,.3);--d:.07s">
+          <article class="app app-ios reveal" data-cat="ios health" style="--c1:#ff2d7a;--c2:#ff8a00;--glow:rgba(255,45,122,.3);--d:.07s">
             <div class="app-top">
-              <div class="app-icon" aria-hidden="true">⚡</div>
+              <div class="app-icon" aria-hidden="true"><img src="assets/icons/simplycal.jpg" width="192" height="192" alt="" decoding="async" /></div>
               <div class="badges">
                 <span class="badge badge-free">Free on iOS</span>
                 <span class="badge badge-duo"><svg class="icon" aria-hidden="true"><use href="#i-fold" /></svg>iPhone Duo</span>
@@ -1695,9 +1708,9 @@
             </div>
           </article>
 
-          <article class="app app-ios reveal" data-cat="ios health" style="--c1:#2f7bff;--c2:#5cc8ff;--glow:rgba(47,123,255,.32);--d:.14s">
+          <article class="app app-ios reveal" data-cat="ios health" style="--c1:#34c759;--c2:#a3e635;--glow:rgba(52,199,89,.28);--d:.14s">
             <div class="app-top">
-              <div class="app-icon" aria-hidden="true">🏋️</div>
+              <div class="app-icon" aria-hidden="true"><img src="assets/icons/liftlog.jpg" width="192" height="192" alt="" decoding="async" /></div>
               <div class="badges">
                 <span class="badge badge-free">Free on iOS</span>
                 <span class="badge badge-duo"><svg class="icon" aria-hidden="true"><use href="#i-fold" /></svg>iPhone Duo</span>
