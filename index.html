@@ -1574,6 +1574,29 @@
       pointer-events: none;
     }
 
+    .tm-cost-card {
+      max-width: 430px;
+      margin-bottom: 26px;
+      padding: clamp(16px, 2.4vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .tm-cost-card dl { display: grid; gap: 12px; margin-top: 12px; }
+    .tm-cost-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: 12px;
+      row-gap: 3px;
+      font-size: 14.5px;
+    }
+    .tm-cost-row dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tm-cost-row + .tm-cost-row { border-top: 1px solid var(--line); padding-top: 12px; }
+    .tm-cost-row--excluded { color: var(--muted); }
+    .tm-cost-row small { display: block; font-size: 12px; color: var(--muted); }
+    .tm-cost-row a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
     /* The sum */
     .tm-math {
       width: min(100%, 340px);
@@ -2593,6 +2616,20 @@
           </div>
 
           <div class="tm-tips-wrap">
+            <aside class="tm-cost-card" aria-labelledby="tm-cost-title">
+              <h3 class="tm-h3" id="tm-cost-title">What counts toward the meter?</h3>
+              <dl>
+                <div class="tm-cost-row">
+                  <dt>Apple Developer Program membership</dt>
+                  <dd><span data-tm="annual-fee">1 100 kr</span>/year</dd>
+                </div>
+                <div class="tm-cost-row tm-cost-row--excluded">
+                  <dt><a href="https://www.apple.com/no/shop/buy-mac/macbook-neo">MacBook Neo (256 GB)</a><small>Reference price only · Not counted</small></dt>
+                  <dd>From 8 990 kr</dd>
+                </div>
+              </dl>
+            </aside>
+
             <h3 class="tm-h3">Latest tips</h3>
             <p class="tm-empty" data-tm="empty" hidden>No tips yet. Be the first!</p>
             <ol class="tm-tips" data-tm="tips" hidden></ol>
@@ -2840,6 +2877,7 @@
 
       function renderText(L) {
         renderFigures(L);
+        $('annual-fee').textContent = kr(L.costOre);
 
         if (L.paypalUrl) {
           $('pay').href = L.paypalUrl;
