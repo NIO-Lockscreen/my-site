@@ -578,6 +578,39 @@
 
     .get:hover { background: #8b5cff; color: #fff; }
 
+    /* Smaller update / patch-note post */
+    .patch {
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: clamp(18px, 3vw, 32px);
+      align-items: start;
+      padding: clamp(24px, 4vw, 44px);
+      border-radius: 32px;
+      border: 1px solid var(--line-2);
+      background:
+        radial-gradient(60% 120% at 0% 0%, rgba(255, 45, 122, 0.2), transparent 60%),
+        radial-gradient(50% 100% at 100% 100%, rgba(255, 138, 0, 0.12), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      scroll-margin-top: 90px;
+    }
+
+    .patch + .post { margin-top: 16px; }
+    .patch .mini-icon { width: 64px; height: 64px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 16px 30px -14px var(--c1); }
+
+    .patch h3 {
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 850;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      margin: 14px 0 14px;
+    }
+
+    .patch h3 .serif { font-size: 1.1em; }
+    .patch p { color: var(--muted); font-size: 16.5px; max-width: 640px; }
+    .patch p strong { color: var(--text); font-weight: 650; }
+    .patch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+
     /* Device visual */
     .post-visual {
       position: relative;
@@ -1285,6 +1318,441 @@
 
     .cta-card .btn { margin-top: auto; }
 
+    /* ---------- Transparent Mode ---------- */
+    /* Every figure in this section is computed from transparent-mode.json */
+    .tm [hidden] { display: none !important; }
+
+    .tm-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .tm-card {
+      --cold: 1;
+      position: relative;
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 34px;
+      padding: clamp(24px, 4.6vw, 56px);
+      border-radius: 36px;
+      border: 1px solid var(--line-2);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .tm-card::before,
+    .tm-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    /* Cold glow fades as the meter warms up towards 0 kr */
+    .tm-card::before {
+      background: radial-gradient(80% 50% at 50% 62%, rgba(92, 200, 255, 0.2), transparent 70%);
+      opacity: var(--cold);
+    }
+
+    .tm-card::after {
+      background: radial-gradient(80% 45% at 50% 0%, rgba(62, 230, 166, 0.2), transparent 70%);
+      opacity: 0;
+    }
+
+    .tm-card[data-state='plus']::after { opacity: 1; }
+
+    .tm-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .tm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(92, 200, 255, 0.32);
+      background: rgba(92, 200, 255, 0.1);
+      color: #a9dcff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .tm-badge i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    [data-state='zero'] .tm-badge { color: #ffd6bd; background: rgba(255, 194, 158, 0.12); border-color: rgba(255, 194, 158, 0.42); }
+    [data-state='plus'] .tm-badge { color: var(--green); background: rgba(62, 230, 166, 0.12); border-color: rgba(62, 230, 166, 0.36); }
+    [data-state='error'] .tm-badge,
+    [data-state='loading'] .tm-badge { visibility: hidden; }
+    .tm-badge.tm-pop { animation: tm-badge-pop 0.7s var(--spring); }
+
+    @keyframes tm-badge-pop {
+      0% { transform: scale(0.6); }
+      60% { transform: scale(1.14); }
+      100% { transform: none; }
+    }
+
+    /* Big number: every digit is a reel that can roll */
+    .tm-num {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 1em;
+      margin-top: 18px;
+      font-size: clamp(58px, 17vw, 96px);
+      font-weight: 850;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #a9dcff;
+      white-space: nowrap;
+      transition: color 0.4s ease;
+    }
+
+    .tm-num[data-sign='zero'] { color: #fff; }
+    .tm-num[data-sign='pos'] { color: var(--green); }
+    .tm-digits { display: inline-flex; }
+    .tm-ch, .tm-reel { display: inline-block; height: 1em; line-height: 1; }
+    .tm-sp { width: 0.2em; overflow: hidden; }
+    .tm-reel { overflow: hidden; }
+    .tm-strip { display: block; }
+    .tm-strip span { display: block; height: 1em; text-align: center; }
+    .tm-rolling .tm-strip { transition: transform var(--dur, 1.2s) cubic-bezier(0.16, 0.9, 0.3, 1.08) var(--delay, 0s); }
+
+    .tm-rolling .tm-reel {
+      -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    }
+
+    .tm-cur {
+      align-self: flex-end;
+      margin: 0 0 0.12em 0.16em;
+      font-size: 0.36em;
+      font-weight: 750;
+      color: var(--muted);
+    }
+
+    [data-state='loading'] .tm-cur,
+    [data-state='error'] .tm-cur { visibility: hidden; }
+
+    .tm-stats {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 10px;
+      margin-top: 22px;
+    }
+
+    .tm-stats li {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .tm-stats b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .tm-error { margin-top: 14px; color: var(--muted); font-size: 15px; }
+
+    /* Gauge: thermometer and the sum right under it */
+    .tm-gauge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .tm-meter { width: clamp(170px, 48vw, 214px); }
+    .tm-thermo { width: 100%; height: auto; overflow: visible; transform-origin: 50% 88%; }
+    .js .tm-card:not(.tm-go) .tm-meter { opacity: 0; transform: translateY(40px) scale(0.86); }
+    .tm-go .tm-meter { animation: tm-pop-in 1s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+
+    @keyframes tm-pop-in {
+      0% { opacity: 0; transform: translateY(40px) scale(0.86); }
+      50% { opacity: 1; transform: translateY(-12px) scale(1.04); }
+      72% { transform: translateY(5px) scale(0.985); }
+      100% { opacity: 1; transform: none; }
+    }
+
+    .tm-tense .tm-thermo { animation: tm-shake 0.6s linear; }
+
+    @keyframes tm-shake {
+      0%, 100% { transform: none; }
+      12% { transform: translateX(-2px) rotate(-1.3deg); }
+      26% { transform: translateX(2px) rotate(1.3deg); }
+      40% { transform: translateX(-2px) rotate(-1deg); }
+      54% { transform: translateX(2px) rotate(1deg); }
+      70% { transform: translateX(-1px) rotate(-0.5deg); }
+      85% { transform: translateX(1px) rotate(0.4deg); }
+    }
+
+    .tm-glass { fill: rgba(255, 255, 255, 0.045); stroke: rgba(255, 255, 255, 0.32); stroke-width: 2; }
+    .tm-shine { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 4; stroke-linecap: round; }
+    .tm-surface { fill: #fff; opacity: 0.55; }
+    .tm-ticks line { stroke: rgba(232, 228, 255, 0.32); stroke-width: 1.5; stroke-linecap: round; }
+    .tm-ticks .tm-major { stroke: rgba(232, 228, 255, 0.62); }
+    .tm-ticks text { fill: rgba(232, 228, 255, 0.72); font: 700 13px 'Inter', system-ui, sans-serif; }
+    .tm-zero-glow { stroke: rgba(255, 214, 189, 0.6); stroke-width: 9; stroke-linecap: round; opacity: 0.3; }
+    .tm-zero-under { stroke: rgba(7, 6, 12, 0.75); stroke-width: 5; stroke-linecap: round; }
+    .tm-zero-line { stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+    .tm-zero-pill { fill: rgba(10, 8, 18, 0.9); stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.5; }
+    .tm-zero-text { fill: #fff; font: 800 13px 'Inter', system-ui, sans-serif; }
+    .tm-zero-party .tm-zero-glow { animation: tm-zero-glow 1.1s ease-in-out 2; }
+
+    @keyframes tm-zero-glow {
+      50% { opacity: 1; stroke-width: 16; }
+    }
+
+    /* Cold bulb: a slow pulse and a few ice particles */
+    .tm-cold { opacity: var(--cold); transition: opacity 0.6s ease; }
+    .tm-cold-pulse { transform-box: fill-box; transform-origin: center; animation: tm-cold 3.6s ease-in-out infinite; }
+
+    @keyframes tm-cold {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+
+    .tm-ice circle { fill: #eef9ff; opacity: 0; animation: tm-ice 4.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+    @keyframes tm-ice {
+      0% { opacity: 0; transform: translate(0, 6px); }
+      30% { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(var(--x, 0px), -28px); }
+    }
+
+    /* Plus: the cap pops, the glass cracks */
+    .tm-top-glow { opacity: 0; transition: opacity 0.8s ease; }
+    [data-state='plus'] .tm-top-glow { opacity: 1; }
+    .tm-cap { fill: url(#tm-cap-grad); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+    .tm-cracked .tm-cap { opacity: 0; }
+    .tm-burst .tm-cap { animation: tm-cap-fly 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+
+    @keyframes tm-cap-fly {
+      0% { opacity: 1; transform: none; }
+      100% { opacity: 0; transform: translate(28px, -150px) rotate(220deg); }
+    }
+
+    .tm-cracks path {
+      fill: none;
+      stroke: #eef8ff;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 70;
+      stroke-dashoffset: 70;
+      opacity: 0;
+    }
+
+    .tm-cracked .tm-cracks path {
+      opacity: 0.9;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.35s ease-out, opacity 0.1s ease;
+    }
+
+    .tm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    /* The sum */
+    .tm-math {
+      width: min(100%, 340px);
+      border-collapse: collapse;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tm-math caption,
+    .tm-h3 {
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .tm-math caption { padding-bottom: 8px; }
+    .tm-math th, .tm-math td { padding: 8px 0; }
+    .tm-math th { text-align: left; font-weight: 600; color: var(--muted); }
+    .tm-math td { text-align: right; font-weight: 750; white-space: nowrap; }
+    .tm-math .tm-op { width: 1.7em; text-align: left; color: var(--faint); }
+    .tm-math tr + tr > * { border-top: 1px solid var(--line); }
+    .tm-math .tm-net > * { border-top: 1.5px solid var(--line-2); padding-top: 11px; color: var(--text); font-weight: 850; font-size: 16.5px; }
+
+    /* Tip button */
+    .tm-pay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .tm-pay-btn { transition: transform 0.35s var(--spring), box-shadow 0.3s ease; }
+    .tm-pay-btn:hover { transform: translateY(-3px) scale(1.035); box-shadow: 0 18px 40px -14px rgba(255, 255, 255, 0.6); }
+    .tm-pay-btn:active { transform: translateY(0) scale(0.95); transition-duration: 0.1s; }
+    .tm-heart { color: #ff4f8b; }
+    .tm-pay-btn:hover .tm-heart { animation: tm-beat 0.8s var(--spring); }
+
+    @keyframes tm-beat {
+      0%, 100% { transform: none; }
+      30% { transform: scale(1.35); }
+      55% { transform: scale(0.9); }
+    }
+
+    .tm-pay-missing {
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px dashed var(--line-2);
+      color: var(--faint);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tm-note { font-size: 14.5px; color: var(--muted); max-width: 420px; }
+    .tm-updated { font-size: 13px; color: var(--faint); margin-top: -6px; }
+
+    /* Latest tips */
+    .tm-tips-wrap { width: 100%; }
+
+    .tm-empty {
+      margin-top: 12px;
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px dashed var(--line-2);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .tm-tips { list-style: none; margin-top: 12px; display: grid; gap: 8px; }
+
+    .tm-tips li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .tm-tip-amt { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tm-tip-who { color: var(--faint); }
+    .tm-tips time { margin-left: auto; color: var(--muted); white-space: nowrap; }
+
+    .tm-more {
+      margin-top: 8px;
+      padding: 8px 0;
+      border: 0;
+      background: none;
+      color: var(--violet);
+      font: 700 14px/1.2 'Inter', system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    /* Mini meter docked at the bottom of the first screen */
+    .tm-mini {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 24px);
+      padding: 8px 8px 8px 14px;
+      border-radius: 999px;
+      background: rgba(12, 10, 22, 0.84);
+      border: 1px solid var(--line-2);
+      -webkit-backdrop-filter: saturate(160%) blur(16px);
+      backdrop-filter: saturate(160%) blur(16px);
+      box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.95);
+      color: var(--text);
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, calc(100% + 40px));
+      transition: transform 0.6s var(--spring), opacity 0.3s ease, border-color 0.25s ease, visibility 0s linear 0.6s;
+    }
+
+    .tm-mini.is-shown {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition: transform 0.6s var(--spring), opacity 0.3s ease, border-color 0.25s ease, visibility 0s;
+    }
+
+    .tm-mini:hover { border-color: rgba(255, 255, 255, 0.32); }
+    .tm-mini:active { transform: translate(-50%, 0) scale(0.97); }
+    .tm-mini-svg { width: 112px; height: auto; flex-shrink: 0; overflow: visible; }
+    .tm-mini-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .tm-mini-label { font-size: 10.5px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+    .tm-mini-num { font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; color: #a9dcff; white-space: nowrap; }
+    .tm-mini[data-sign='zero'] .tm-mini-num { color: #fff; }
+    .tm-mini[data-sign='pos'] .tm-mini-num { color: var(--green); }
+
+    .tm-mini-go {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .tm-mini-go .icon { width: 16px; height: 16px; }
+    .tm-mini-fill { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1.6s var(--ease) 0.45s; }
+    .tm-mini.is-shown .tm-mini-fill { transform: scaleX(var(--fill, 0)); }
+    .tm-mini .tm-zero-line { stroke-width: 2; }
+    .tm-mini .tm-zero-under { stroke-width: 4; }
+
+    @media (min-width: 861px) {
+      /* Bottom corner on wide screens, so it doesn't cover the app dock */
+      .tm-mini { left: auto; right: 24px; bottom: 24px; transform: translateY(calc(100% + 40px)); }
+      .tm-mini.is-shown { transform: none; }
+      .tm-mini:active { transform: scale(0.97); }
+
+      .tm-card {
+        grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: clamp(40px, 6vw, 88px);
+        row-gap: 34px;
+      }
+      .tm-card::before { background: radial-gradient(40% 50% at 20% 88%, rgba(92, 200, 255, 0.22), transparent 70%); }
+      .tm-card::after { background: radial-gradient(40% 45% at 20% 0%, rgba(62, 230, 166, 0.22), transparent 70%); }
+      .tm-gauge { grid-column: 1; grid-row: 1 / 4; }
+      .tm-head { grid-column: 2; grid-row: 1; align-items: flex-start; text-align: left; padding-top: 12px; }
+      .tm-pay { grid-column: 2; grid-row: 2; align-items: flex-start; text-align: left; }
+      .tm-tips-wrap { grid-column: 2; grid-row: 3; align-self: start; }
+      .tm-num { justify-content: flex-start; font-size: clamp(76px, 8.6vw, 116px); }
+      .tm-stats { justify-content: flex-start; }
+    }
+
     /* ---------- Footer ---------- */
     .footer {
       margin-top: clamp(90px, 12vw, 150px);
@@ -1449,6 +1917,50 @@
     <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="7" width="8" height="12" rx="4" /><path d="M12 11v8M4 11h4M16 11h4M4 17h4M16 17h4M9 5l1.5 2M15 5l-1.5 2" /></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c.8 5.6 4.4 9.2 10 10-5.6.8-9.2 4.4-10 10-.8-5.6-4.4-9.2-10-10 5.6-.8 9.2-4.4 10-10z" /></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6s-7-4.4-7-10a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 5.6-7 10-7 10z" /></symbol>
+  </svg>
+
+  <!-- Shared gradients for the Transparent Mode thermometers -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="tm-bulb-grad" cx="42%" cy="36%" r="70%">
+        <stop offset="0" stop-color="#e8f7ff" />
+        <stop offset=".5" stop-color="#82d2ff" />
+        <stop offset="1" stop-color="#3a86e0" />
+      </radialGradient>
+      <radialGradient id="tm-cold-grad">
+        <stop offset="0" stop-color="#78d2ff" stop-opacity=".55" />
+        <stop offset="1" stop-color="#78d2ff" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="tm-plus-grad">
+        <stop offset="0" stop-color="#3ee6a6" stop-opacity=".6" />
+        <stop offset="1" stop-color="#3ee6a6" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="tm-cap-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f3efff" />
+        <stop offset="1" stop-color="#8a83b8" />
+      </linearGradient>
+      <!-- Colour by height: icy at the bottom, warm at 0 kr, green above it -->
+      <linearGradient id="tm-liquid-grad" gradientUnits="userSpaceOnUse" x1="0" y1="504" x2="0" y2="20">
+        <stop offset="0" stop-color="#5cc8ff" />
+        <stop offset=".36" stop-color="#8f8bff" />
+        <stop offset=".6" stop-color="#d77bff" />
+        <stop offset=".72" stop-color="#ff7ab6" />
+        <stop offset=".812" stop-color="#ffc29e" />
+        <stop offset=".813" stop-color="#3ee6a6" />
+        <stop offset="1" stop-color="#b9ffe1" />
+      </linearGradient>
+      <linearGradient id="tm-mini-grad" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="118" y2="0">
+        <stop offset="0" stop-color="#5cc8ff" />
+        <stop offset=".45" stop-color="#a58bff" />
+        <stop offset=".7" stop-color="#ff7ab6" />
+        <stop offset=".79" stop-color="#ffc29e" />
+        <stop offset=".791" stop-color="#3ee6a6" />
+        <stop offset="1" stop-color="#b9ffe1" />
+      </linearGradient>
+      <clipPath id="tm-inner-clip"><path d="M85 423.1V42a15 15 0 0 1 30 0v381.1a38 38 0 1 1-30 0z" /></clipPath>
+      <clipPath id="tm-mini-clip"><path d="M20.5 10H111.5a4 4 0 0 1 0 8H20.5A8.5 8.5 0 1 1 20.5 10z" /></clipPath>
+    </defs>
   </svg>
 
   <div class="bg" aria-hidden="true">
@@ -1473,6 +1985,7 @@
         <a href="#apps">Apps</a>
         <a href="#book">Book</a>
         <a href="#ethos">Philosophy</a>
+        <a href="#transparent">Transparent</a>
         <a href="#suggest">Suggest</a>
       </div>
       <a class="nav-cta" href="#news"><span class="live-dot" aria-hidden="true"></span>Free on iOS</a>
@@ -1482,9 +1995,9 @@
   <main id="top">
     <!-- ============ HERO ============ -->
     <header class="hero wrap">
-      <a class="announce reveal" href="#news">
-        <span class="announce-tag">New</span>
-        <span>All iOS apps are now free<span class="announce-extra"> · iPhone Duo ready</span></span>
+      <a class="announce reveal" href="#post-simplycal-ai">
+        <span class="announce-tag">Update</span>
+        <span>SimplyCal: AI meal import<span class="announce-extra"> · no more counting</span></span>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
       </a>
 
@@ -1515,6 +2028,26 @@
         <span style="--i:7;--c1:#00a884;--c2:#3ee6a6">🍎</span>
         <span style="--i:8;--c1:#3d5afe;--c2:#8c9bff">🧠</span>
       </div>
+
+      <!-- Mini Transparent Mode meter, docked at the bottom while the first screen is in view -->
+      <a class="tm-mini" href="#transparent" lang="nb" data-sign="neg">
+        <svg class="tm-mini-svg" viewBox="0 0 120 28" aria-hidden="true" focusable="false">
+          <g class="tm-cold"><circle class="tm-cold-pulse" cx="13" cy="14" r="15" fill="url(#tm-cold-grad)" /></g>
+          <path class="tm-glass" d="M22.49 7.5H113.5a6.5 6.5 0 0 1 0 13H22.49A11.5 11.5 0 1 1 22.49 7.5z" />
+          <g clip-path="url(#tm-mini-clip)">
+            <rect class="tm-mini-fill" x="18" y="10" width="97.5" height="8" fill="url(#tm-mini-grad)" />
+            <circle cx="13" cy="14" r="8.5" fill="url(#tm-bulb-grad)" />
+          </g>
+          <line class="tm-zero-under" x1="94.2" x2="94.2" y1="3.5" y2="24.5" />
+          <line class="tm-zero-line" x1="94.2" x2="94.2" y1="3.5" y2="24.5" />
+        </svg>
+        <span class="tm-mini-text">
+          <span class="tm-mini-label">Transparent Mode</span>
+          <span class="tm-mini-num" data-tm-mini="num"></span>
+        </span>
+        <span class="tm-sr">Se hva appene koster og hva folk har bidratt med</span>
+        <span class="tm-mini-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-down" /></svg></span>
+      </a>
     </header>
 
     <!-- ============ TICKER ============ -->
@@ -1546,6 +2079,26 @@
         <h2 class="section-title reveal" id="news-title" style="--d:.06s">Latest from <span class="serif">the studio</span></h2>
 
         <!-- Newest post first. Copy this <article> to add another post. -->
+        <article class="patch reveal" id="post-simplycal-ai" style="--d:.12s" aria-labelledby="post-simplycal-ai-title">
+          <span class="mini-icon" style="--c1:#ff2d7a;--c2:#ff8a00" aria-hidden="true"><img src="assets/icons/simplycal.jpg" width="192" height="192" alt="" decoding="async" /></span>
+          <div>
+            <div class="post-meta">
+              <span class="pill-new">Update</span>
+              <time datetime="2026-12-10">10 December 2026</time>
+              <span class="meta-dot hide-sm" aria-hidden="true"></span>
+              <span class="hide-sm">SimplyCal patch notes</span>
+            </div>
+            <h3 id="post-simplycal-ai-title">SimplyCal now <span class="serif grad-text kern">counts for you</span>.</h3>
+            <p>
+              The latest SimplyCal update adds <strong>AI meal import</strong>. Bring in a meal and SimplyCal works out
+              the numbers for you, so you no longer have to count calories and protein yourself.
+            </p>
+            <div class="patch-actions">
+              <a class="store" href="https://apps.apple.com/no/app/simplycal/id6763246649" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>Update on the App Store</a>
+            </div>
+          </div>
+        </article>
+
         <article class="post reveal" style="--d:.12s" aria-labelledby="post-free-ios">
           <div class="post-copy">
             <div class="post-meta">
@@ -1701,7 +2254,7 @@
             </div>
             <p class="app-tag">Health</p>
             <h3 class="app-name"><a class="stretched" href="https://simplycal.vercel.app/" target="_blank" rel="noopener noreferrer">SimplyCal</a></h3>
-            <p class="app-desc">No-nonsense calorie &amp; protein tracker. Just the two numbers that matter.</p>
+            <p class="app-desc">No-nonsense calorie &amp; protein tracker. Just the two numbers that matter, and now AI meal import so you don’t have to count them yourself.</p>
             <div class="app-foot">
               <a class="store" href="https://apps.apple.com/no/app/simplycal/id6763246649" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg>App Store</a>
               <span class="go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-up-right" /></svg></span>
@@ -1868,6 +2421,97 @@
       </div>
     </section>
 
+    <!-- ============ TRANSPARENT MODE ============ -->
+    <!-- All figures, the tip list and the PayPal link come from transparent-mode.json (see README.md). -->
+    <section class="section tm" id="transparent" lang="nb" aria-labelledby="tm-title">
+      <div class="wrap">
+        <p class="kicker reveal">Åpen økonomi</p>
+        <h2 class="section-title reveal" id="tm-title" style="--d:.06s">Transparent <span class="serif">Mode</span></h2>
+        <p class="section-lead reveal" style="--d:.1s">Appene er gratis. Her ser du hva de koster å holde i gang, og hva folk har bidratt med.</p>
+
+        <div class="tm-card reveal" data-state="loading" style="--d:.14s">
+          <div class="tm-head">
+            <span class="tm-badge"><i aria-hidden="true"></i><span data-tm="badge">I minus</span></span>
+            <p class="tm-sr" data-tm="summary"></p>
+            <p class="tm-num" aria-hidden="true"><span class="tm-digits"></span><span class="tm-cur">kr</span></p>
+            <ul class="tm-stats">
+              <li><b data-tm="gross">–</b> i tips</li>
+              <li><b data-tm="gap">–</b> <span data-tm="gap-label">igjen til null</span></li>
+            </ul>
+            <p class="tm-error" data-tm="error" hidden>Klarte ikke å hente tallene akkurat nå. Prøv igjen litt senere.</p>
+            <noscript><p class="tm-error">Tallene hentes med JavaScript. Slå det på for å se dem.</p></noscript>
+          </div>
+
+          <div class="tm-gauge">
+            <div class="tm-meter" aria-hidden="true">
+              <svg class="tm-thermo" viewBox="0 0 200 520" focusable="false">
+                <g class="tm-cold"><circle class="tm-cold-pulse" cx="100" cy="458" r="64" fill="url(#tm-cold-grad)" /></g>
+                <circle class="tm-top-glow" cx="100" cy="30" r="52" fill="url(#tm-plus-grad)" />
+                <g class="tm-ticks"></g>
+                <path class="tm-glass" d="M78 417.6V42a22 22 0 0 1 44 0v375.6a46 46 0 1 1-44 0z" />
+                <g clip-path="url(#tm-inner-clip)">
+                  <rect class="tm-liquid" x="80" y="414" width="40" height="56" fill="url(#tm-liquid-grad)" />
+                  <rect class="tm-surface" x="80" y="412.5" width="40" height="3" />
+                  <circle cx="100" cy="458" r="38" fill="url(#tm-bulb-grad)" />
+                  <g class="tm-cold tm-ice">
+                    <circle cx="86" cy="482" r="1.7" style="--d:0s;--x:-3px" />
+                    <circle cx="97" cy="489" r="2.1" style="--d:.7s;--x:2px" />
+                    <circle cx="110" cy="481" r="1.5" style="--d:1.4s;--x:-2px" />
+                    <circle cx="118" cy="467" r="1.9" style="--d:2.1s;--x:3px" />
+                    <circle cx="82" cy="466" r="1.4" style="--d:2.8s;--x:1px" />
+                    <circle cx="104" cy="472" r="1.7" style="--d:3.3s;--x:-4px" />
+                    <circle cx="92" cy="474" r="1.2" style="--d:1.9s;--x:2px" />
+                    <circle cx="113" cy="489" r="1.3" style="--d:.4s;--x:-1px" />
+                  </g>
+                </g>
+                <path class="tm-shine" d="M91 64V398" />
+                <path class="tm-shine" d="M76 448a26 26 0 0 1 14-20" />
+                <g class="tm-cracks">
+                  <path d="M100 21l-4 10 6 8-7 11 3 9" />
+                  <path d="M113 25l-5 9 6 7-4 11" />
+                  <path d="M86 31l6 8-4 10 7 11" />
+                  <path d="M121 48l-8 5 3 9-5 6" />
+                  <path d="M79 58l8 4-2 9 6 5" />
+                </g>
+                <g class="tm-zero">
+                  <line class="tm-zero-glow" x1="66" x2="134" />
+                  <line class="tm-zero-under" x1="66" x2="134" />
+                  <line class="tm-zero-line" x1="66" x2="134" />
+                  <rect class="tm-zero-pill" x="140" width="52" height="22" rx="11" />
+                  <text class="tm-zero-text" x="166" text-anchor="middle">0 kr</text>
+                </g>
+                <rect class="tm-cap" x="86" y="7" width="28" height="15" rx="5" />
+              </svg>
+            </div>
+
+            <table class="tm-math">
+              <caption>Regnestykket</caption>
+              <tbody>
+                <tr><td class="tm-op"></td><th scope="row">Tips brutto</th><td data-tm="m-gross">–</td></tr>
+                <tr><td class="tm-op">−</td><th scope="row">PayPal-gebyrer</th><td data-tm="m-fee">–</td></tr>
+                <tr><td class="tm-op">−</td><th scope="row">Kostnader</th><td data-tm="m-cost">–</td></tr>
+                <tr class="tm-net"><td class="tm-op">=</td><th scope="row">Netto</th><td data-tm="m-net">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tm-pay">
+            <a class="btn btn-primary tm-pay-btn" data-tm="pay" target="_blank" rel="noopener noreferrer" hidden><svg class="icon tm-heart" aria-hidden="true"><use href="#i-heart" /></svg>Gi et tips med PayPal<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
+            <p class="tm-pay-missing" data-tm="pay-missing" hidden>Tipsknappen kommer snart.</p>
+            <p class="tm-note">Tips registreres manuelt og vises ikke med én gang.</p>
+            <p class="tm-updated" data-tm="updated" hidden></p>
+          </div>
+
+          <div class="tm-tips-wrap">
+            <h3 class="tm-h3">Siste tips</h3>
+            <p class="tm-empty" data-tm="empty" hidden>Ingen tips ennå. Bli den første!</p>
+            <ol class="tm-tips" data-tm="tips" hidden></ol>
+            <button class="tm-more" type="button" data-tm="more" hidden></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ SUGGEST + BETA ============ -->
     <section class="section" id="suggest" aria-label="Suggest an app or join the beta">
       <div class="wrap cta-grid">
@@ -1907,6 +2551,7 @@
           <a href="#apps">Apps</a>
           <a href="#book">Book</a>
           <a href="#ethos">Philosophy</a>
+          <a href="#transparent">Transparent Mode</a>
           <a href="#suggest">Suggest an app</a>
         </div>
       </div>
@@ -1976,6 +2621,489 @@
           });
         });
       });
+    })();
+
+    // ---------- Transparent Mode ----------
+    // Every amount is computed from transparent-mode.json. No amount is hard-coded here.
+    (() => {
+      const section = document.getElementById('transparent');
+      if (!section) return;
+
+      const DATA_URL = 'transparent-mode.json';
+      const SEEN_KEY = 'davisd.transparentMode.plusCelebrated';
+      const PAYPAL_HOSTS = ['paypal.me', 'www.paypal.me', 'paypal.com', 'www.paypal.com'];
+      const SHOWN_TIPS = 8;
+
+      const card = section.querySelector('.tm-card');
+      const meter = section.querySelector('.tm-meter');
+      const svg = section.querySelector('.tm-thermo');
+      const num = section.querySelector('.tm-num');
+      const digits = section.querySelector('.tm-digits');
+      const badge = section.querySelector('.tm-badge');
+      const liquid = svg.querySelector('.tm-liquid');
+      const surface = svg.querySelector('.tm-surface');
+      const mini = document.querySelector('.tm-mini');
+      const $ = (name) => section.querySelector(`[data-tm="${name}"]`);
+      const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Thermometer geometry in SVG units (viewBox 0 0 200 520)
+      const Y_BOTTOM = 414; // minus the costs
+      const Y_TOP = 44; // top of the scale
+      const ZERO_AT = 0.82; // share of the scale that lies below 0 kr
+      const Y_ZERO = Y_BOTTOM - (Y_BOTTOM - Y_TOP) * ZERO_AT;
+      const Y_SURGE = 24; // the liquid hits the cap
+      // Mini meter geometry (viewBox 0 0 120 28)
+      const MX_START = 22, MX_END = 110, MX_FILL0 = 18, MX_FILL_W = 97.5;
+
+      // ---- Bokmål formatting: 1 100 kr, 4,90 kr, −1 005 kr, +15 kr ----
+      const NBSP = ' ';
+      const MINUS = '−';
+      function amount(ore, sign) {
+        const abs = Math.abs(Math.round(ore));
+        let s = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+        if (abs % 100) s += ',' + String(abs % 100).padStart(2, '0');
+        if (abs && ore < 0) return MINUS + s;
+        if (abs && sign) return '+' + s;
+        return s;
+      }
+      const kr = (ore, sign) => amount(ore, sign) + NBSP + 'kr';
+      const dateFmt = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const fmtDate = (iso) => dateFmt.format(new Date(iso + 'T00:00:00Z'));
+
+      // ---- Reading the ledger ----
+      const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+        !Number.isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+      const isOre = (n) => Number.isInteger(n) && n >= 0;
+
+      function paypalLink(value) {
+        if (typeof value !== 'string' || !value.trim()) return null;
+        try {
+          const url = new URL(value.trim());
+          if (url.protocol === 'https:' && PAYPAL_HOSTS.includes(url.hostname) && url.pathname.length > 1) return url.href;
+        } catch (e) { /* not a URL */ }
+        console.warn('Transparent Mode: paypalUrl er ikke en https-lenke til PayPal, så knappen vises ikke.');
+        return null;
+      }
+
+      function readLedger(raw) {
+        if (!raw || !Number.isInteger(raw.costOre) || raw.costOre <= 0) throw new Error('costOre må være et heltall over 0');
+        const tips = [];
+        (Array.isArray(raw.tips) ? raw.tips : []).forEach((t, i) => {
+          const status = (t && t.status) || 'received';
+          const ok = t && isDate(t.date) && isOre(t.grossOre) && t.grossOre > 0 && isOre(t.feeOre) &&
+            t.feeOre <= t.grossOre && ['received', 'pending', 'refunded'].includes(status);
+          if (!ok) { console.warn(`Transparent Mode: hopper over ugyldig tips nr. ${i + 1}`, t); return; }
+          tips.push({ date: t.date, grossOre: t.grossOre, feeOre: t.feeOre, status, i });
+        });
+        // Only money that has actually arrived counts: no pending, no refunded tips
+        const counted = tips.filter((t) => t.status === 'received');
+        const grossOre = counted.reduce((sum, t) => sum + t.grossOre, 0);
+        const feeOre = counted.reduce((sum, t) => sum + t.feeOre, 0);
+        // "Last updated" is the latest manual entry, never today's date
+        const dates = tips.map((t) => t.date).concat(isDate(raw.updated) ? [raw.updated] : []).sort();
+        return {
+          costOre: raw.costOre,
+          grossOre,
+          feeOre,
+          netOre: grossOre - feeOre - raw.costOre,
+          tips: counted.sort((a, b) => (a.date === b.date ? b.i - a.i : a.date < b.date ? 1 : -1)),
+          updated: dates.length ? dates[dates.length - 1] : null,
+          paypalUrl: paypalLink(raw.paypalUrl),
+        };
+      }
+
+      // ---- Celebration memory: the burst plays once per browser ----
+      const seen = () => { try { return localStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } };
+      const remember = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private mode */ } };
+      const forget = () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* private mode */ } };
+
+      // ---- Animation helpers ----
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+      const easeIn = (t) => t * t;
+      const animate = (ms, ease, frame) => new Promise((resolve) => {
+        const t0 = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - t0) / ms);
+          frame(ease(t));
+          if (t < 1) requestAnimationFrame(step); else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+
+      // ---- Static text: stats, the sum, the button, the tip list ----
+      const signOf = (ore) => (ore < 0 ? 'neg' : ore > 0 ? 'pos' : 'zero');
+
+      function renderText(L) {
+        $('gross').textContent = kr(L.grossOre);
+        $('gap').textContent = kr(Math.abs(L.netOre));
+        $('gap-label').textContent = L.netOre > 0 ? 'over null' : 'igjen til null';
+        $('m-gross').textContent = kr(L.grossOre);
+        $('m-fee').textContent = kr(L.feeOre);
+        $('m-cost').textContent = kr(L.costOre);
+        $('m-net').textContent = kr(L.netOre, true);
+
+        const where = L.netOre > 0 ? `${kr(L.netOre)} i pluss.` : L.netOre === 0 ? 'Akkurat i null.' : `${kr(-L.netOre)} igjen til null.`;
+        $('summary').textContent = `Nettoresultat ${kr(L.netOre, true)}. ${where}`;
+
+        if (L.paypalUrl) {
+          $('pay').href = L.paypalUrl;
+          $('pay').hidden = false;
+        } else {
+          $('pay-missing').hidden = false;
+        }
+
+        if (L.updated) {
+          $('updated').textContent = `Sist oppdatert ${fmtDate(L.updated)}`;
+          $('updated').hidden = false;
+        }
+
+        const list = $('tips');
+        list.textContent = '';
+        $('empty').hidden = L.tips.length > 0;
+        list.hidden = L.tips.length === 0;
+        L.tips.forEach((t, n) => {
+          const li = document.createElement('li');
+          li.hidden = n >= SHOWN_TIPS;
+          li.innerHTML = '<span class="tm-tip-amt"></span><span class="tm-tip-who">Anonym</span><time></time>';
+          li.children[0].textContent = kr(t.grossOre);
+          li.children[2].dateTime = t.date;
+          li.children[2].textContent = fmtDate(t.date);
+          list.appendChild(li);
+        });
+        if (L.tips.length > SHOWN_TIPS) {
+          const more = $('more');
+          more.textContent = `Vis alle ${L.tips.length} tips`;
+          more.hidden = false;
+          more.addEventListener('click', () => {
+            list.querySelectorAll('li[hidden]').forEach((li) => { li.hidden = false; });
+            more.hidden = true;
+          });
+        }
+      }
+
+      // ---- Scale: ticks every 10 % of the costs, labels from the data ----
+      function buildScale(costOre) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const ticks = svg.querySelector('.tm-ticks');
+        const step = (Y_BOTTOM - Y_ZERO) / 10;
+        ticks.textContent = '';
+        for (let i = 0; Y_BOTTOM - step * i >= Y_TOP - 0.5; i++) {
+          if (i === 10) continue; // 0 kr has its own line
+          const y = Y_BOTTOM - step * i;
+          const line = document.createElementNS(NS, 'line');
+          line.setAttribute('x1', i % 5 === 0 ? 62 : 67);
+          line.setAttribute('x2', 74);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+          if (i % 5 === 0) line.setAttribute('class', 'tm-major');
+          ticks.appendChild(line);
+          if (i === 0 || i === 5) {
+            const label = document.createElementNS(NS, 'text');
+            label.setAttribute('x', 58);
+            label.setAttribute('y', y + 4.5);
+            label.setAttribute('text-anchor', 'end');
+            label.textContent = amount(-Math.round((costOre * (10 - i)) / 1000) * 100);
+            ticks.appendChild(label);
+          }
+        }
+        svg.querySelectorAll('.tm-zero line').forEach((l) => { l.setAttribute('y1', Y_ZERO); l.setAttribute('y2', Y_ZERO); });
+        svg.querySelector('.tm-zero-pill').setAttribute('y', Y_ZERO - 11);
+        svg.querySelector('.tm-zero-text').setAttribute('y', Y_ZERO + 4.5);
+      }
+
+      // ---- The liquid ----
+      let cost = 1;
+      const share = (ore) => Math.min(1, Math.max(0, ((ore + cost) / cost) * ZERO_AT));
+      const yFor = (ore) => Y_BOTTOM - (Y_BOTTOM - Y_TOP) * share(ore);
+      function level(y) {
+        liquid.setAttribute('y', y.toFixed(2));
+        liquid.setAttribute('height', (470 - y).toFixed(2));
+        surface.setAttribute('y', (y - 1.5).toFixed(2));
+        surface.style.opacity = y < Y_BOTTOM - 2 ? '' : '0';
+        const warm = Math.min(1, Math.max(0, (Y_BOTTOM - y) / (Y_BOTTOM - Y_ZERO)));
+        card.style.setProperty('--cold', (1 - warm).toFixed(3));
+      }
+
+      // ---- The big number: one reel per digit ----
+      let pattern = '';
+      let strips = [];
+      function build(text) {
+        digits.textContent = '';
+        strips = [];
+        pattern = text.replace(/\d/g, '0');
+        for (const ch of text) {
+          if (/\d/.test(ch)) {
+            const reel = document.createElement('span');
+            const strip = document.createElement('span');
+            reel.className = 'tm-reel';
+            strip.className = 'tm-strip';
+            for (let k = 0; k < 30; k++) {
+              const d = document.createElement('span');
+              d.textContent = String(k % 10);
+              strip.appendChild(d);
+            }
+            reel.appendChild(strip);
+            digits.appendChild(reel);
+            strips.push(strip);
+          } else {
+            const c = document.createElement('span');
+            c.className = ch === NBSP ? 'tm-ch tm-sp' : 'tm-ch';
+            c.textContent = ch;
+            digits.appendChild(c);
+          }
+        }
+      }
+
+      // While counting, whole kroner; the final value is exact
+      function show(ore, exact) {
+        const value = exact ? ore : Math.round(ore / 100) * 100;
+        const text = amount(value, true);
+        if (text.replace(/\d/g, '0') !== pattern) build(text);
+        const ds = text.replace(/\D/g, '');
+        strips.forEach((s, k) => { s.style.transform = `translateY(${-(10 + Number(ds[k]))}em)`; });
+        num.dataset.sign = signOf(value);
+      }
+
+      async function rollIn(ore) {
+        const text = amount(ore, true);
+        build(text);
+        num.dataset.sign = signOf(ore);
+        void digits.offsetWidth; // every reel starts on 0
+        num.classList.add('tm-rolling');
+        const ds = text.replace(/\D/g, '');
+        let longest = 0;
+        strips.forEach((s, k) => {
+          const dur = 1000 + k * 140;
+          const delay = k * 90;
+          longest = Math.max(longest, dur + delay);
+          s.style.setProperty('--dur', `${dur}ms`);
+          s.style.setProperty('--delay', `${delay}ms`);
+          s.style.transform = `translateY(${-(20 + Number(ds[k]))}em)`;
+        });
+        await wait(longest + 80);
+        num.classList.remove('tm-rolling');
+        show(ore, true);
+      }
+
+      // ---- States ----
+      const LABELS = { minus: 'I minus', zero: 'I null!', plus: 'I pluss!' };
+      function setState(state, pop) {
+        card.dataset.state = state;
+        $('badge').textContent = LABELS[state];
+        if (pop && !reduced()) {
+          badge.classList.remove('tm-pop');
+          void badge.offsetWidth;
+          badge.classList.add('tm-pop');
+        }
+      }
+
+      function finish(L, celebrate) {
+        show(L.netOre, true);
+        level(yFor(L.netOre));
+        const state = L.netOre > 0 ? 'plus' : L.netOre === 0 ? 'zero' : 'minus';
+        if (state === 'plus') card.classList.add('tm-cracked');
+        setState(state, celebrate && state !== 'minus');
+        if (state === 'zero' && celebrate && !reduced()) {
+          card.classList.add('tm-zero-party');
+          burst(svg.querySelector('.tm-zero-line'), 'gentle');
+        }
+      }
+
+      // ---- Particles: glass shards and confetti for plus, small sparks for 0 kr ----
+      function burst(origin, kind) {
+        if (reduced()) return;
+        const r = origin.getBoundingClientRect();
+        const ox = r.left + r.width / 2;
+        const oy = r.top + r.height / 2;
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const canvas = document.createElement('canvas');
+        canvas.className = 'tm-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const COLORS = ['#a58bff', '#d77bff', '#ff7ab6', '#ffc29e', '#3ee6a6', '#5cc8ff', '#ffcf4a'];
+        const parts = [];
+
+        if (kind === 'big') {
+          for (let k = 0; k < 26; k++) {
+            const a = -Math.PI / 2 + rand(-1.25, 1.25);
+            const v = rand(4, 11);
+            const corners = 3 + (k % 2);
+            const pts = [];
+            for (let j = 0; j < corners; j++) {
+              const ang = (j / corners) * Math.PI * 2 + rand(-0.4, 0.4);
+              const rad = rand(3, 11);
+              pts.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+            }
+            parts.push({ type: 'shard', x: ox + rand(-12, 12), y: oy + rand(-4, 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.3, drag: 0.99, rot: rand(0, 6.3), vr: rand(-0.25, 0.25), pts, life: 1, fade: rand(0.006, 0.011) });
+          }
+          for (let k = 0; k < 130; k++) {
+            const a = -Math.PI / 2 + rand(-1.15, 1.15);
+            const v = rand(5, 15);
+            parts.push({ type: 'confetti', x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.16, drag: 0.982, rot: rand(0, 6.3), vr: rand(-0.3, 0.3), flip: rand(0, 6.3), vf: rand(0.1, 0.3), w: rand(5, 9), h: rand(8, 14), c: COLORS[k % COLORS.length], life: 1, fade: rand(0.003, 0.006) });
+          }
+        } else {
+          for (let k = 0; k < 18; k++) {
+            parts.push({ type: 'spark', x: ox + rand(-r.width / 2, r.width / 2), y: oy + rand(-4, 4), vx: rand(-0.6, 0.6), vy: rand(-2.6, -0.8), g: 0.012, drag: 0.99, rot: 0, vr: rand(-0.05, 0.05), size: rand(2.5, 5.5), c: k % 3 ? '#ffd6bd' : '#ffffff', life: 1, fade: rand(0.012, 0.02) });
+          }
+        }
+
+        const t0 = performance.now();
+        let last = t0;
+        const tick = (now) => {
+          const dt = Math.min(3, (now - last) / 16.67);
+          last = now;
+          ctx.clearRect(0, 0, W, H);
+          let alive = 0;
+          for (const p of parts) {
+            if (p.life <= 0) continue;
+            const drag = Math.pow(p.drag, dt);
+            p.vx *= drag;
+            p.vy = p.vy * drag + p.g * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vr * dt;
+            p.life -= p.fade * dt;
+            if (p.life <= 0 || p.y > H + 60) { p.life = 0; continue; }
+            alive++;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, p.life * 1.6);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            if (p.type === 'confetti') {
+              p.flip += p.vf * dt;
+              ctx.scale(1, Math.cos(p.flip));
+              ctx.fillStyle = p.c;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            } else if (p.type === 'shard') {
+              ctx.beginPath();
+              p.pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(205, 238, 255, 0.32)';
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+              ctx.lineWidth = 1;
+              ctx.fill();
+              ctx.stroke();
+            } else {
+              const s = p.size;
+              ctx.fillStyle = p.c;
+              ctx.beginPath();
+              ctx.moveTo(0, -s);
+              ctx.quadraticCurveTo(0, 0, s, 0);
+              ctx.quadraticCurveTo(0, 0, 0, s);
+              ctx.quadraticCurveTo(0, 0, -s, 0);
+              ctx.quadraticCurveTo(0, 0, 0, -s);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          if (alive && now - t0 < 7000) requestAnimationFrame(tick); else canvas.remove();
+        };
+        requestAnimationFrame(tick);
+      }
+
+      // ---- The show ----
+      async function play(L) {
+        const from = -L.costOre;
+        const target = yFor(L.netOre);
+        const celebrate = L.netOre > 0 && !seen();
+        if (L.netOre > 0 && !celebrate) card.classList.add('tm-cracked'); // it burst on an earlier visit
+
+        card.classList.add('tm-go');
+        level(yFor(from));
+        await wait(420);
+        await rollIn(from);
+
+        if (L.netOre !== from) {
+          await wait(280);
+          const y0 = yFor(from);
+          if (!celebrate) {
+            const to = L.netOre;
+            const dur = 1100 + 1500 * Math.min(1, Math.abs(to - from) / L.costOre);
+            await animate(dur, easeInOut, (t) => {
+              show(from + (to - from) * t);
+              level(y0 + (target - y0) * t);
+            });
+          } else {
+            // Fill to 0 kr, strain, burst through the top, land on the real figure
+            await animate(2300, easeInOut, (t) => {
+              show(from * (1 - t));
+              level(y0 + (Y_ZERO - y0) * t);
+            });
+            show(0, true);
+            meter.classList.add('tm-tense');
+            await wait(620);
+            meter.classList.remove('tm-tense');
+            const counting = animate(1300, easeOut, (t) => show(L.netOre * t));
+            await animate(380, easeIn, (t) => level(Y_ZERO + (Y_SURGE - Y_ZERO) * t));
+            remember();
+            card.classList.add('tm-cracked', 'tm-burst');
+            burst(svg.querySelector('.tm-cap'), 'big');
+            await animate(1100, (t) => t, (t) => level(target + (Y_SURGE - target) * Math.exp(-6 * t) * Math.cos(7 * t)));
+            await counting;
+          }
+        }
+        finish(L, true);
+      }
+
+      // ---- Mini meter at the bottom of the first screen ----
+      function setupMini(L) {
+        if (!mini) return;
+        const x = MX_START + (MX_END - MX_START) * share(L.netOre);
+        mini.style.setProperty('--fill', ((x - MX_FILL0) / MX_FILL_W).toFixed(3));
+        mini.style.setProperty('--cold', Math.max(0, 1 - share(L.netOre) / ZERO_AT).toFixed(3));
+        mini.dataset.sign = signOf(L.netOre);
+        mini.querySelector('[data-tm-mini="num"]').textContent = kr(L.netOre, true);
+        const hero = document.querySelector('.hero');
+        if (!hero || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver((entries) => {
+          mini.classList.toggle('is-shown', entries[0].isIntersecting);
+        }, { rootMargin: '0px 0px -25% 0px' }).observe(hero);
+      }
+
+      function start(L) {
+        cost = L.costOre;
+        if (L.netOre <= 0) forget(); // a later climb past 0 kr gets its own burst
+        renderText(L);
+        buildScale(L.costOre);
+        setupMini(L);
+        setState('minus');
+
+        if (reduced() || !('IntersectionObserver' in window)) {
+          card.classList.add('tm-go');
+          finish(L, false);
+          return;
+        }
+        level(yFor(-L.costOre));
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            play(L);
+          }
+        }, { threshold: 0.45 });
+        io.observe(meter);
+      }
+
+      fetch(DATA_URL, { cache: 'no-cache' })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((raw) => start(readLedger(raw)))
+        .catch((err) => {
+          console.error('Transparent Mode:', err);
+          card.dataset.state = 'error';
+          card.classList.add('tm-go');
+          $('error').hidden = false;
+        });
     })();
   </script>
 </body>
