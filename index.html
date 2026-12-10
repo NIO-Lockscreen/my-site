@@ -2030,7 +2030,7 @@
       </div>
 
       <!-- Mini Transparent Mode meter, docked at the bottom while the first screen is in view -->
-      <a class="tm-mini" href="#transparent" lang="nb" data-sign="neg">
+      <a class="tm-mini" href="#transparent" lang="en" data-sign="neg">
         <svg class="tm-mini-svg" viewBox="0 0 120 28" aria-hidden="true" focusable="false">
           <g class="tm-cold"><circle class="tm-cold-pulse" cx="13" cy="14" r="15" fill="url(#tm-cold-grad)" /></g>
           <path class="tm-glass" d="M22.49 7.5H113.5a6.5 6.5 0 0 1 0 13H22.49A11.5 11.5 0 1 1 22.49 7.5z" />
@@ -2045,7 +2045,7 @@
           <span class="tm-mini-label">Transparent Mode</span>
           <span class="tm-mini-num" data-tm-mini="num"></span>
         </span>
-        <span class="tm-sr">Se hva appene koster og hva folk har bidratt med</span>
+        <span class="tm-sr">See what the apps cost and what people have chipped in</span>
         <span class="tm-mini-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-down" /></svg></span>
       </a>
     </header>
@@ -2423,23 +2423,23 @@
 
     <!-- ============ TRANSPARENT MODE ============ -->
     <!-- All figures, the tip list and the PayPal link come from transparent-mode.json (see README.md). -->
-    <section class="section tm" id="transparent" lang="nb" aria-labelledby="tm-title">
+    <section class="section tm" id="transparent" lang="en" aria-labelledby="tm-title">
       <div class="wrap">
-        <p class="kicker reveal">Åpen økonomi</p>
+        <p class="kicker reveal">Open books</p>
         <h2 class="section-title reveal" id="tm-title" style="--d:.06s">Transparent <span class="serif">Mode</span></h2>
-        <p class="section-lead reveal" style="--d:.1s">Appene er gratis. Her ser du hva de koster å holde i gang, og hva folk har bidratt med.</p>
+        <p class="section-lead reveal" style="--d:.1s">The apps are free. Here’s what they cost to keep running, and what people have chipped in.</p>
 
         <div class="tm-card reveal" data-state="loading" style="--d:.14s">
           <div class="tm-head">
-            <span class="tm-badge"><i aria-hidden="true"></i><span data-tm="badge">I minus</span></span>
+            <span class="tm-badge"><i aria-hidden="true"></i><span data-tm="badge">In the red</span></span>
             <p class="tm-sr" data-tm="summary"></p>
             <p class="tm-num" aria-hidden="true"><span class="tm-digits"></span><span class="tm-cur">kr</span></p>
             <ul class="tm-stats">
-              <li><b data-tm="gross">–</b> i tips</li>
-              <li><b data-tm="gap">–</b> <span data-tm="gap-label">igjen til null</span></li>
+              <li><b data-tm="gross">–</b> in tips</li>
+              <li><b data-tm="gap">–</b> <span data-tm="gap-label">to break even</span></li>
             </ul>
-            <p class="tm-error" data-tm="error" hidden>Klarte ikke å hente tallene akkurat nå. Prøv igjen litt senere.</p>
-            <noscript><p class="tm-error">Tallene hentes med JavaScript. Slå det på for å se dem.</p></noscript>
+            <p class="tm-error" data-tm="error" hidden>Couldn’t load the numbers right now. Please try again a little later.</p>
+            <noscript><p class="tm-error">The numbers are loaded with JavaScript. Turn it on to see them.</p></noscript>
           </div>
 
           <div class="tm-gauge">
@@ -2485,26 +2485,26 @@
             </div>
 
             <table class="tm-math">
-              <caption>Regnestykket</caption>
+              <caption>The math</caption>
               <tbody>
-                <tr><td class="tm-op"></td><th scope="row">Tips brutto</th><td data-tm="m-gross">–</td></tr>
-                <tr><td class="tm-op">−</td><th scope="row">PayPal-gebyrer</th><td data-tm="m-fee">–</td></tr>
-                <tr><td class="tm-op">−</td><th scope="row">Kostnader</th><td data-tm="m-cost">–</td></tr>
-                <tr class="tm-net"><td class="tm-op">=</td><th scope="row">Netto</th><td data-tm="m-net">–</td></tr>
+                <tr><td class="tm-op"></td><th scope="row">Gross tips</th><td data-tm="m-gross">–</td></tr>
+                <tr><td class="tm-op">−</td><th scope="row">PayPal fees</th><td data-tm="m-fee">–</td></tr>
+                <tr><td class="tm-op">−</td><th scope="row">Costs</th><td data-tm="m-cost">–</td></tr>
+                <tr class="tm-net"><td class="tm-op">=</td><th scope="row">Net</th><td data-tm="m-net">–</td></tr>
               </tbody>
             </table>
           </div>
 
           <div class="tm-pay">
-            <a class="btn btn-primary tm-pay-btn" data-tm="pay" target="_blank" rel="noopener noreferrer" hidden><svg class="icon tm-heart" aria-hidden="true"><use href="#i-heart" /></svg>Gi et tips med PayPal<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
-            <p class="tm-pay-missing" data-tm="pay-missing" hidden>Tipsknappen kommer snart.</p>
-            <p class="tm-note">Tips registreres manuelt og vises ikke med én gang.</p>
+            <a class="btn btn-primary tm-pay-btn" data-tm="pay" target="_blank" rel="noopener noreferrer" hidden><svg class="icon tm-heart" aria-hidden="true"><use href="#i-heart" /></svg>Leave a tip with PayPal<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
+            <p class="tm-pay-missing" data-tm="pay-missing" hidden>The tip button is coming soon.</p>
+            <p class="tm-note">Tips are recorded by hand, so they don’t show up right away.</p>
             <p class="tm-updated" data-tm="updated" hidden></p>
           </div>
 
           <div class="tm-tips-wrap">
-            <h3 class="tm-h3">Siste tips</h3>
-            <p class="tm-empty" data-tm="empty" hidden>Ingen tips ennå. Bli den første!</p>
+            <h3 class="tm-h3">Latest tips</h3>
+            <p class="tm-empty" data-tm="empty" hidden>No tips yet. Be the first!</p>
             <ol class="tm-tips" data-tm="tips" hidden></ol>
             <button class="tm-more" type="button" data-tm="more" hidden></button>
           </div>
@@ -2667,7 +2667,7 @@
         return s;
       }
       const kr = (ore, sign) => amount(ore, sign) + NBSP + 'kr';
-      const dateFmt = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
       const fmtDate = (iso) => dateFmt.format(new Date(iso + 'T00:00:00Z'));
 
       // ---- Reading the ledger ----
@@ -2681,18 +2681,18 @@
           const url = new URL(value.trim());
           if (url.protocol === 'https:' && PAYPAL_HOSTS.includes(url.hostname) && url.pathname.length > 1) return url.href;
         } catch (e) { /* not a URL */ }
-        console.warn('Transparent Mode: paypalUrl er ikke en https-lenke til PayPal, så knappen vises ikke.');
+        console.warn('Transparent Mode: paypalUrl is not an https link to PayPal, so the button is hidden.');
         return null;
       }
 
       function readLedger(raw) {
-        if (!raw || !Number.isInteger(raw.costOre) || raw.costOre <= 0) throw new Error('costOre må være et heltall over 0');
+        if (!raw || !Number.isInteger(raw.costOre) || raw.costOre <= 0) throw new Error('costOre must be a whole number above 0');
         const tips = [];
         (Array.isArray(raw.tips) ? raw.tips : []).forEach((t, i) => {
           const status = (t && t.status) || 'received';
           const ok = t && isDate(t.date) && isOre(t.grossOre) && t.grossOre > 0 && isOre(t.feeOre) &&
             t.feeOre <= t.grossOre && ['received', 'pending', 'refunded'].includes(status);
-          if (!ok) { console.warn(`Transparent Mode: hopper over ugyldig tips nr. ${i + 1}`, t); return; }
+          if (!ok) { console.warn(`Transparent Mode: skipping invalid tip no. ${i + 1}`, t); return; }
           tips.push({ date: t.date, grossOre: t.grossOre, feeOre: t.feeOre, status, i });
         });
         // Only money that has actually arrived counts: no pending, no refunded tips
@@ -2738,14 +2738,14 @@
       function renderText(L) {
         $('gross').textContent = kr(L.grossOre);
         $('gap').textContent = kr(Math.abs(L.netOre));
-        $('gap-label').textContent = L.netOre > 0 ? 'over null' : 'igjen til null';
+        $('gap-label').textContent = L.netOre > 0 ? 'above break-even' : 'to break even';
         $('m-gross').textContent = kr(L.grossOre);
         $('m-fee').textContent = kr(L.feeOre);
         $('m-cost').textContent = kr(L.costOre);
         $('m-net').textContent = kr(L.netOre, true);
 
-        const where = L.netOre > 0 ? `${kr(L.netOre)} i pluss.` : L.netOre === 0 ? 'Akkurat i null.' : `${kr(-L.netOre)} igjen til null.`;
-        $('summary').textContent = `Nettoresultat ${kr(L.netOre, true)}. ${where}`;
+        const where = L.netOre > 0 ? `${kr(L.netOre)} in the black.` : L.netOre === 0 ? 'Exactly break-even.' : `${kr(-L.netOre)} to break even.`;
+        $('summary').textContent = `Net result ${kr(L.netOre, true)}. ${where}`;
 
         if (L.paypalUrl) {
           $('pay').href = L.paypalUrl;
@@ -2755,7 +2755,7 @@
         }
 
         if (L.updated) {
-          $('updated').textContent = `Sist oppdatert ${fmtDate(L.updated)}`;
+          $('updated').textContent = `Last updated ${fmtDate(L.updated)}`;
           $('updated').hidden = false;
         }
 
@@ -2766,7 +2766,7 @@
         L.tips.forEach((t, n) => {
           const li = document.createElement('li');
           li.hidden = n >= SHOWN_TIPS;
-          li.innerHTML = '<span class="tm-tip-amt"></span><span class="tm-tip-who">Anonym</span><time></time>';
+          li.innerHTML = '<span class="tm-tip-amt"></span><span class="tm-tip-who">Anonymous</span><time></time>';
           li.children[0].textContent = kr(t.grossOre);
           li.children[2].dateTime = t.date;
           li.children[2].textContent = fmtDate(t.date);
@@ -2774,7 +2774,7 @@
         });
         if (L.tips.length > SHOWN_TIPS) {
           const more = $('more');
-          more.textContent = `Vis alle ${L.tips.length} tips`;
+          more.textContent = `Show all ${L.tips.length} tips`;
           more.hidden = false;
           more.addEventListener('click', () => {
             list.querySelectorAll('li[hidden]').forEach((li) => { li.hidden = false; });
@@ -2888,7 +2888,7 @@
       }
 
       // ---- States ----
-      const LABELS = { minus: 'I minus', zero: 'I null!', plus: 'I pluss!' };
+      const LABELS = { minus: 'In the red', zero: 'Break-even!', plus: 'In the black!' };
       function setState(state, pop) {
         card.dataset.state = state;
         $('badge').textContent = LABELS[state];
