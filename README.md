@@ -18,8 +18,8 @@ Seksjonen `#transparent` på forsiden og mini-termometeret nederst på første s
 | Felt | Betydning |
 | --- | --- |
 | `costOre` | Kostnadene i øre. 110000 = 1 100 kr. |
-| `updated` | Datoen du sist førte noe (`ÅÅÅÅ-MM-DD`). Vises som «Sist oppdatert». Siden bruker den nyeste av denne og datoene i `tips`, aldri dagens dato. |
-| `paypalUrl` | Lenken bak tipsknappen. Må være en `https://`-lenke til `paypal.me` eller `paypal.com`. Er den tom eller feil, vises ingen knapp, bare «Tipsknappen kommer snart». |
+| `updated` | Datoen du sist førte noe (`ÅÅÅÅ-MM-DD`). Vises som «Last updated». Siden bruker den nyeste av denne og datoene i `tips`, aldri dagens dato. |
+| `paypalUrl` | Lenken bak tipsknappen. Må være en `https://`-lenke til `paypal.me` eller `paypal.com`. Er den tom eller feil, vises ingen knapp, bare «The tip button is coming soon». |
 | `tips` | Én rad per tips som faktisk er mottatt. |
 
 Hvert tips:
@@ -65,19 +65,25 @@ Ikke slett raden. Legg til `"status": "refunded"` og oppdater `updated`:
 { "date": "2026-12-14", "grossOre": 10000, "feeOre": 500, "status": "refunded" }
 ```
 
-Tipset forsvinner fra summen og fra «Siste tips». Hvis du har ført feil beløp, retter du bare tallene.
+Tipset forsvinner fra summen og fra «Latest tips». Hvis du har ført feil beløp, retter du bare tallene.
 
 ### Publisere
 
 1. Rediger `transparent-mode.json` på `main`, for eksempel med blyantikonet på GitHub.
 2. Commit. Vercel publiserer automatisk etter et minutt eller to.
-3. Åpne siden og sjekk tallet. Er filen ugyldig, viser seksjonen «Klarte ikke å hente tallene» og konsollen sier hvorfor. Ugyldige enkeltrader hoppes over med en advarsel i konsollen.
+3. Åpne siden og sjekk tallet. Er filen ugyldig, viser seksjonen «Couldn’t load the numbers» og konsollen sier hvorfor. Ugyldige enkeltrader hoppes over med en advarsel i konsollen.
 
 ### Feiringen
 
-- Netto akkurat 0 kr gir «I null!» med en liten gnistregn.
-- Når netto passerer 0 kr, sprekker toppen og det kommer konfetti. Dette skjer én gang per nettleser, og huskes i `localStorage`. Senere besøk viser bare tilstanden «I pluss!» med sprukket topp. Faller netto under null igjen, glemmes det, så neste passering feires på nytt.
+- Netto akkurat 0 kr gir «Break-even!» med en liten gnistregn.
+- Når netto passerer 0 kr, sprekker toppen og det kommer konfetti. Dette skjer én gang per nettleser, og huskes i `localStorage`. Senere besøk viser bare tilstanden «In the black!» med sprukket topp. Faller netto under null igjen, glemmes det, så neste passering feires på nytt.
 - Med «redusert bevegelse» slått på vises samme tall og tilstander uten animasjon.
+
+### Testmodus
+
+Trykk **Q** på tastaturet for å slå på testmodus. Siden scroller til termometeret og viser et tydelig «Test mode»-banner. Hvert nytt trykk på Q legger til et simulert tips på 100 kr, så du kan se måleren fylles, «Break-even!» ved 0 kr og eksplosjonen over 0 kr. **Esc** eller «Exit test mode» henter tilbake de ekte tallene.
+
+Testmodus finnes bare i nettleseren til den som trykker. Ingenting lagres, datafilen endres ikke, «Latest tips» viser bare ekte tips, og feiringen som huskes per nettleser påvirkes ikke.
 
 ### Teste lokalt
 
