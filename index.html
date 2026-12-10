@@ -1574,6 +1574,63 @@
       pointer-events: none;
     }
 
+    /* Above +1 000 kr: a green column bursts out of the top and hits the edge of the screen */
+    .tm-jet {
+      position: fixed;
+      z-index: 65;
+      pointer-events: none;
+      border-radius: 999px 999px 0 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0) 0 16px, rgba(255, 255, 255, 0.2) 16px 22px),
+        linear-gradient(0deg, #2fd193, #3ee6a6 45%, #b9ffe1);
+      box-shadow: 0 0 22px 3px rgba(62, 230, 166, 0.45);
+      animation: tm-jet-flow 0.32s linear infinite;
+    }
+
+    .tm-jet::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      bottom: 0;
+      left: 22%;
+      width: 18%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .tm-jet.is-hit { border-radius: 0; }
+
+    @keyframes tm-jet-flow {
+      to { background-position: 0 -22px, 0 0; }
+    }
+
+    .tm-rim {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 71;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(62, 230, 166, 0.15), #c9ffe8 var(--x, 50%), rgba(62, 230, 166, 0.15));
+      box-shadow: 0 0 16px 3px rgba(62, 230, 166, 0.5);
+      transform-origin: var(--x, 50%) 50%;
+      animation: tm-rim 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+
+    @keyframes tm-rim {
+      0% { opacity: 1; transform: scaleX(0.04); }
+      35% { opacity: 1; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1); }
+    }
+
+    .tm-over .tm-top-glow { transform-box: fill-box; transform-origin: center; animation: tm-over-glow 2.6s ease-in-out infinite; }
+
+    @keyframes tm-over-glow {
+      0%, 100% { transform: scale(1.1); }
+      50% { transform: scale(1.4); }
+    }
+
     .tm-cost-card {
       max-width: 430px;
       margin-bottom: 26px;
@@ -2758,6 +2815,8 @@
 
       const DATA_URL = 'transparent-mode.json';
       const SEEN_KEY = 'davisd.transparentMode.plusCelebrated';
+      const OVER_KEY = 'davisd.transparentMode.overflowCelebrated';
+      const OVER_ORE = 100000; // above +1 000 kr the green column shoots off the top of the screen
       const PAYPAL_HOSTS = ['paypal.me', 'www.paypal.me', 'paypal.com', 'www.paypal.com'];
       const SHOWN_TIPS = 8;
 
@@ -2840,9 +2899,9 @@
       }
 
       // ---- Celebration memory: the burst plays once per browser ----
-      const seen = () => { try { return localStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } };
-      const remember = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private mode */ } };
-      const forget = () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* private mode */ } };
+      const seen = (key = SEEN_KEY) => { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } };
+      const remember = (key = SEEN_KEY) => { try { localStorage.setItem(key, '1'); } catch (e) { /* private mode */ } };
+      const forget = (key = SEEN_KEY) => { try { localStorage.removeItem(key); } catch (e) { /* private mode */ } };
 
       // ---- Animation helpers ----
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -3040,6 +3099,7 @@
         level(yFor(L.netOre));
         const state = L.netOre > 0 ? 'plus' : L.netOre === 0 ? 'zero' : 'minus';
         if (state === 'plus') card.classList.add('tm-cracked');
+        card.classList.toggle('tm-over', L.netOre > OVER_ORE);
         setState(state, celebrate && state !== 'minus');
         if (state === 'zero' && celebrate && !reduced()) {
           card.classList.add('tm-zero-party');
@@ -3047,10 +3107,13 @@
         }
       }
 
-      // ---- Particles: glass shards and confetti for plus, small sparks for 0 kr ----
+      // ---- Particles: glass shards and confetti for plus, small sparks for 0 kr,
+      // a green splash and falling confetti where the column hits the top of the screen ----
       function burst(origin, kind) {
         if (reduced()) return;
-        const r = origin.getBoundingClientRect();
+        const r = origin.getBoundingClientRect
+          ? origin.getBoundingClientRect()
+          : { left: origin.x - origin.w / 2, top: origin.y, width: origin.w, height: 0 };
         const ox = r.left + r.width / 2;
         const oy = r.top + r.height / 2;
         const W = window.innerWidth;
@@ -3068,8 +3131,8 @@
         const COLORS = ['#a58bff', '#d77bff', '#ff7ab6', '#ffc29e', '#3ee6a6', '#5cc8ff', '#ffcf4a'];
         const parts = [];
 
-        if (kind === 'big') {
-          for (let k = 0; k < 26; k++) {
+        if (kind === 'big' || kind === 'shatter') {
+          for (let k = 0; k < (kind === 'big' ? 26 : 18); k++) {
             const a = -Math.PI / 2 + rand(-1.25, 1.25);
             const v = rand(4, 11);
             const corners = 3 + (k % 2);
@@ -3081,12 +3144,25 @@
             }
             parts.push({ type: 'shard', x: ox + rand(-12, 12), y: oy + rand(-4, 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.3, drag: 0.99, rot: rand(0, 6.3), vr: rand(-0.25, 0.25), pts, life: 1, fade: rand(0.006, 0.011) });
           }
+        }
+        if (kind === 'big') {
           for (let k = 0; k < 130; k++) {
             const a = -Math.PI / 2 + rand(-1.15, 1.15);
             const v = rand(5, 15);
             parts.push({ type: 'confetti', x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.16, drag: 0.982, rot: rand(0, 6.3), vr: rand(-0.3, 0.3), flip: rand(0, 6.3), vf: rand(0.1, 0.3), w: rand(5, 9), h: rand(8, 14), c: COLORS[k % COLORS.length], life: 1, fade: rand(0.003, 0.006) });
           }
-        } else {
+        }
+        if (kind === 'splash') {
+          const GREENS = ['#3ee6a6', '#7df0c4', '#b9ffe1', '#2fd193', '#e6fff4'];
+          for (let k = 0; k < 70; k++) {
+            const side = k % 2 ? 1 : -1;
+            parts.push({ type: 'drop', x: ox + rand(-r.width / 2, r.width / 2), y: rand(0, 6), vx: side * rand(1, 10), vy: rand(0.3, 4.5), g: 0.24, drag: 0.985, rot: 0, vr: 0, size: rand(2.2, 5.5), c: GREENS[k % GREENS.length], life: 1, fade: rand(0.006, 0.011) });
+          }
+          for (let k = 0; k < 110; k++) {
+            parts.push({ type: 'confetti', x: rand(0, W), y: rand(-60, -6), vx: rand(-1.2, 1.2), vy: rand(1.5, 4.5), g: 0.05, drag: 0.99, rot: rand(0, 6.3), vr: rand(-0.2, 0.2), flip: rand(0, 6.3), vf: rand(0.08, 0.25), w: rand(5, 9), h: rand(8, 14), c: COLORS[k % COLORS.length], life: 1, fade: rand(0.0025, 0.0045) });
+          }
+        }
+        if (kind === 'gentle') {
           for (let k = 0; k < 18; k++) {
             parts.push({ type: 'spark', x: ox + rand(-r.width / 2, r.width / 2), y: oy + rand(-4, 4), vx: rand(-0.6, 0.6), vy: rand(-2.6, -0.8), g: 0.012, drag: 0.99, rot: 0, vr: rand(-0.05, 0.05), size: rand(2.5, 5.5), c: k % 3 ? '#ffd6bd' : '#ffffff', life: 1, fade: rand(0.012, 0.02) });
           }
@@ -3106,7 +3182,7 @@
             p.vy = p.vy * drag + p.g * dt;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
-            p.rot += p.vr * dt;
+            p.rot = p.type === 'drop' ? Math.atan2(p.vy, p.vx) : p.rot + p.vr * dt;
             p.life -= p.fade * dt;
             if (p.life <= 0 || p.y > H + 60) { p.life = 0; continue; }
             alive++;
@@ -3128,6 +3204,12 @@
               ctx.lineWidth = 1;
               ctx.fill();
               ctx.stroke();
+            } else if (p.type === 'drop') {
+              const stretch = Math.min(2.2, 1 + Math.hypot(p.vx, p.vy) * 0.08);
+              ctx.fillStyle = p.c;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.size * stretch, p.size * 0.8, 0, 0, Math.PI * 2);
+              ctx.fill();
             } else {
               const s = p.size;
               ctx.fillStyle = p.c;
@@ -3146,10 +3228,74 @@
         requestAnimationFrame(tick);
       }
 
+      // ---- Above +1 000 kr: the meter strains, then a green column bursts out of the top,
+      // hits the edge of the screen and falls back into the tube ----
+      async function overflow(from, to, alive = () => true) {
+        if (reduced()) {
+          card.classList.add('tm-cracked', 'tm-over');
+          show(to, true);
+          return;
+        }
+        meter.classList.add('tm-tense');
+        await wait(600);
+        meter.classList.remove('tm-tense');
+        if (!alive()) return;
+        card.classList.add('tm-cracked', 'tm-over');
+        burst(svg.querySelector('.tm-cap'), 'shatter');
+
+        const jet = document.createElement('div');
+        jet.className = 'tm-jet';
+        jet.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(jet);
+        // reach: 0 = inside the tube, 1 = up to the top edge of the screen. Measured every frame, so scrolling can't detach it.
+        const place = (reach) => {
+          const r = svg.getBoundingClientRect();
+          const k = r.width / 200;
+          const base = r.top + 36 * k;
+          const h = Math.max(0, base) * reach;
+          jet.style.left = `${r.left + 85 * k}px`;
+          jet.style.width = `${30 * k}px`;
+          jet.style.top = `${base - h}px`;
+          jet.style.height = `${h}px`;
+        };
+
+        const y0 = levelY;
+        const rise = Math.min(820, Math.max(420, 300 + svg.getBoundingClientRect().top * 0.7));
+        await animate(rise, easeIn, (t) => {
+          place(t);
+          if (!alive()) return;
+          level(y0 + (Y_SURGE - y0) * Math.min(1, t * 4));
+          show(from + (to - from) * t);
+        });
+
+        // The hit: the top edge lights up, a green splash, confetti falls
+        const r = svg.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        jet.classList.add('is-hit');
+        const rim = document.createElement('div');
+        rim.className = 'tm-rim';
+        rim.setAttribute('aria-hidden', 'true');
+        rim.style.setProperty('--x', `${Math.round(x)}px`);
+        document.body.appendChild(rim);
+        setTimeout(() => rim.remove(), 1600);
+        burst({ x, y: 0, w: (30 * r.width) / 200 }, 'splash');
+        if (alive()) show(to, true);
+
+        await animate(420, (t) => t, () => place(1));
+        jet.classList.remove('is-hit');
+        await animate(650, easeIn, (t) => place(1 - t));
+        jet.remove();
+        if (!alive()) return;
+        const rest = yFor(to);
+        await animate(900, (t) => t, (t) => level(rest + (Y_SURGE - rest) * Math.exp(-6 * t) * Math.cos(7 * t)));
+      }
+
       // ---- The show ----
       async function play(L) {
         const from = -L.costOre;
-        const target = yFor(L.netOre);
+        const over = L.netOre > OVER_ORE && !seen(OVER_KEY);
+        const goal = over ? OVER_ORE : L.netOre; // with the column still to come, the climb stops at +1 000 kr
+        const target = yFor(goal);
         const celebrate = L.netOre > 0 && !seen();
         if (L.netOre > 0 && !celebrate) card.classList.add('tm-cracked'); // it burst on an earlier visit
 
@@ -3158,11 +3304,11 @@
         await wait(420);
         await rollIn(from);
 
-        if (L.netOre !== from) {
+        if (goal !== from) {
           await wait(280);
           const y0 = yFor(from);
           if (!celebrate) {
-            const to = L.netOre;
+            const to = goal;
             const dur = 1100 + 1500 * Math.min(1, Math.abs(to - from) / L.costOre);
             await animate(dur, easeInOut, (t) => {
               show(from + (to - from) * t);
@@ -3178,7 +3324,7 @@
             meter.classList.add('tm-tense');
             await wait(620);
             meter.classList.remove('tm-tense');
-            const counting = animate(1300, easeOut, (t) => show(L.netOre * t));
+            const counting = animate(1300, easeOut, (t) => show(goal * t));
             await animate(380, easeIn, (t) => level(Y_ZERO + (Y_SURGE - Y_ZERO) * t));
             remember();
             card.classList.add('tm-cracked', 'tm-burst');
@@ -3187,7 +3333,12 @@
             await counting;
           }
         }
-        finish(L, true);
+        if (over) {
+          setState('plus', true);
+          remember(OVER_KEY);
+          await overflow(goal, L.netOre);
+        }
+        finish(L, !over);
       }
 
       // ---- Mini meter at the bottom of the first screen ----
@@ -3211,7 +3362,7 @@
       let ledger = null;
       let introState = 'idle';
       let introRun = null;
-      let introIO = null;
+      let unwatch = null;
       let sim = null;
       let simToken = 0;
       const stateOf = (ore) => (ore > 0 ? 'plus' : ore === 0 ? 'zero' : 'minus');
@@ -3220,7 +3371,7 @@
       async function enterTest() {
         if (!ledger || sim) return;
         if (introState === 'idle') {
-          if (introIO) introIO.disconnect();
+          if (unwatch) unwatch();
           card.classList.add('tm-go');
           finish(ledger, false);
           introState = 'done';
@@ -3228,7 +3379,7 @@
           await introRun;
           if (sim) return;
         }
-        sim = { gross: ledger.grossOre, burst: ledger.netOre > 0 };
+        sim = { gross: ledger.grossOre, burst: ledger.netOre > 0, over: ledger.netOre > OVER_ORE, jet: false };
         $('step').textContent = kr(STEP_ORE);
         $('test').hidden = false;
         card.classList.add('tm-test-on');
@@ -3253,8 +3404,23 @@
         const to = L.netOre;
         renderFigures(L, true);
         chip();
+        if (sim.jet) return; // the column is in the air: it lands on the newest figure
         const token = ++simToken;
         const from = shownOre;
+        if (to > OVER_ORE && !sim.over) {
+          const live = sim;
+          live.over = true;
+          live.burst = true;
+          live.jet = true;
+          setState('plus', card.dataset.state !== 'plus');
+          await overflow(from, to, () => sim === live && token === simToken);
+          live.jet = false;
+          if (sim !== live || token !== simToken) return;
+          const latest = simLedger().netOre;
+          show(latest, true);
+          level(yFor(latest));
+          return;
+        }
         const y0 = levelY;
         const y1 = yFor(to);
         if (!reduced()) {
@@ -3311,6 +3477,7 @@
         ledger = L;
         cost = L.costOre;
         if (L.netOre <= 0) forget(); // a later climb past 0 kr gets its own burst
+        if (L.netOre <= OVER_ORE) forget(OVER_KEY); // and a later climb past +1 000 kr its own column
         renderText(L);
         buildScale(L.costOre);
         setupMini(L);
@@ -3323,14 +3490,39 @@
           return;
         }
         level(yFor(-L.costOre));
-        introIO = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            introIO.disconnect();
+        // Start only once the whole meter is on screen below the menu bar (or fills most of a short screen)
+        // and stays there for a moment, so it doesn't run off while the reader is still scrolling towards it.
+        // offsetTop gives the meter's place without its entrance transform.
+        const nav = document.querySelector('.nav');
+        let hold = 0;
+        let frame = 0;
+        const check = () => {
+          frame = 0;
+          let y = 0;
+          for (let el = meter; el; el = el.offsetParent) y += el.offsetTop;
+          const top = y - window.scrollY;
+          const h = meter.offsetHeight;
+          const navH = nav ? nav.getBoundingClientRect().bottom : 0;
+          const visible = Math.min(top + h, window.innerHeight) - Math.max(top, navH);
+          clearTimeout(hold);
+          if (visible < Math.min(h, window.innerHeight - navH) * 0.95) return;
+          hold = setTimeout(() => {
+            if (introState !== 'idle') return;
+            unwatch();
             introState = 'running';
             introRun = play(L).then(() => { introState = 'done'; });
-          }
-        }, { threshold: 0.45 });
-        introIO.observe(meter);
+          }, 200);
+        };
+        const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        unwatch = () => {
+          clearTimeout(hold);
+          cancelAnimationFrame(frame);
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        };
+        check();
       }
 
       fetch(DATA_URL, { cache: 'no-cache' })

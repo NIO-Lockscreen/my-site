@@ -77,11 +77,13 @@ Tipset forsvinner fra summen og fra «Latest tips». Hvis du har ført feil bel�
 
 - Netto akkurat 0 kr gir «Break-even!» med en liten gnistregn.
 - Når netto passerer 0 kr, sprekker toppen og det kommer konfetti. Dette skjer én gang per nettleser, og huskes i `localStorage`. Senere besøk viser bare tilstanden «In the black!» med sprukket topp. Faller netto under null igjen, glemmes det, så neste passering feires på nytt.
+- Når netto passerer +1 000 kr, rister termometeret, glasset knuses, og en grønn søyle skyter ut av toppen og treffer kanten øverst på skjermen. Kanten lyser grønt, det spruter, og konfetti faller ned. Etterpå faller søylen tilbake i røret. Også dette skjer én gang per nettleser (egen nøkkel i `localStorage`) og glemmes hvis netto faller til +1 000 kr eller lavere. Senere besøk viser en rolig, pulserende grønn glød på toppen. Grensen står som `OVER_ORE` i `index.html`.
+- Animasjonen starter først når hele termometeret er på skjermen, ikke mens man fortsatt scroller mot det.
 - Med «redusert bevegelse» slått på vises samme tall og tilstander uten animasjon.
 
 ### Testmodus
 
-Trykk **Q** på tastaturet for å slå på testmodus. Siden scroller til termometeret og viser et tydelig «Test mode»-banner. Hvert nytt trykk på Q legger til et simulert tips på 100 kr, så du kan se måleren fylles, «Break-even!» ved 0 kr og eksplosjonen over 0 kr. **Esc** eller «Exit test mode» henter tilbake de ekte tallene.
+Trykk **Q** på tastaturet for å slå på testmodus. Siden scroller til termometeret og viser et tydelig «Test mode»-banner. Hvert nytt trykk på Q legger til et simulert tips på 100 kr, så du kan se måleren fylles, «Break-even!» ved 0 kr, eksplosjonen over 0 kr og den grønne søylen over +1 000 kr (etter 22 simulerte tips). **Esc** eller «Exit test mode» henter tilbake de ekte tallene.
 
 Testmodus finnes bare i nettleseren til den som trykker. Ingenting lagres, datafilen endres ikke, «Latest tips» viser bare ekte tips, og feiringen som huskes per nettleser påvirkes ikke.
 
