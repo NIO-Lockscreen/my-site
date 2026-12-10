@@ -1536,17 +1536,9 @@
       100% { opacity: 0; transform: translate(var(--x, 0px), -28px); }
     }
 
-    /* Plus: the cap pops, the glass cracks */
+    /* Plus: the top glows, the glass cracks */
     .tm-top-glow { opacity: 0; transition: opacity 0.8s ease; }
     [data-state='plus'] .tm-top-glow { opacity: 1; }
-    .tm-cap { fill: url(#tm-cap-grad); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
-    .tm-cracked .tm-cap { opacity: 0; }
-    .tm-burst .tm-cap { animation: tm-cap-fly 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
-
-    @keyframes tm-cap-fly {
-      0% { opacity: 1; transform: none; }
-      100% { opacity: 0; transform: translate(28px, -150px) rotate(220deg); }
-    }
 
     .tm-cracks path {
       fill: none;
@@ -2101,10 +2093,6 @@
         <stop offset="0" stop-color="#3ee6a6" stop-opacity=".6" />
         <stop offset="1" stop-color="#3ee6a6" stop-opacity="0" />
       </radialGradient>
-      <linearGradient id="tm-cap-grad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f3efff" />
-        <stop offset="1" stop-color="#8a83b8" />
-      </linearGradient>
       <!-- Colour by height: icy at the bottom, warm at 0 kr, green above it -->
       <linearGradient id="tm-liquid-grad" gradientUnits="userSpaceOnUse" x1="0" y1="504" x2="0" y2="20">
         <stop offset="0" stop-color="#5cc8ff" />
@@ -2650,7 +2638,6 @@
                   <rect class="tm-zero-pill" x="140" width="52" height="22" rx="11" />
                   <text class="tm-zero-text" x="166" text-anchor="middle">0 kr</text>
                 </g>
-                <rect class="tm-cap" x="86" y="7" width="28" height="15" rx="5" />
               </svg>
             </div>
 
@@ -2837,7 +2824,7 @@
       const Y_TOP = 44; // top of the scale
       const ZERO_AT = 0.82; // share of the scale that lies below 0 kr
       const Y_ZERO = Y_BOTTOM - (Y_BOTTOM - Y_TOP) * ZERO_AT;
-      const Y_SURGE = 24; // the liquid hits the cap
+      const Y_SURGE = 24; // the liquid hits the top of the tube
       // Mini meter geometry (viewBox 0 0 120 28)
       const MX_START = 22, MX_END = 110, MX_FILL0 = 18, MX_FILL_W = 97.5;
 
@@ -3107,6 +3094,13 @@
         }
       }
 
+      // The top of the glass, where shards and confetti burst out
+      const tubeTop = () => {
+        const r = svg.getBoundingClientRect();
+        const k = r.width / 200;
+        return { x: r.left + r.width / 2, y: r.top + 20 * k, w: 28 * k };
+      };
+
       // ---- Particles: glass shards and confetti for plus, small sparks for 0 kr,
       // a green splash and falling confetti where the column hits the top of the screen ----
       function burst(origin, kind) {
@@ -3241,7 +3235,7 @@
         meter.classList.remove('tm-tense');
         if (!alive()) return;
         card.classList.add('tm-cracked', 'tm-over');
-        burst(svg.querySelector('.tm-cap'), 'shatter');
+        burst(tubeTop(), 'shatter');
 
         const jet = document.createElement('div');
         jet.className = 'tm-jet';
@@ -3327,8 +3321,8 @@
             const counting = animate(1300, easeOut, (t) => show(goal * t));
             await animate(380, easeIn, (t) => level(Y_ZERO + (Y_SURGE - Y_ZERO) * t));
             remember();
-            card.classList.add('tm-cracked', 'tm-burst');
-            burst(svg.querySelector('.tm-cap'), 'big');
+            card.classList.add('tm-cracked');
+            burst(tubeTop(), 'big');
             await animate(1100, (t) => t, (t) => level(target + (Y_SURGE - target) * Math.exp(-6 * t) * Math.cos(7 * t)));
             await counting;
           }
@@ -3436,10 +3430,8 @@
         const state = stateOf(to);
         if (state === 'plus' && !sim.burst) {
           sim.burst = true;
-          card.classList.remove('tm-burst');
-          void card.offsetWidth;
-          card.classList.add('tm-cracked', 'tm-burst');
-          burst(svg.querySelector('.tm-cap'), 'big');
+          card.classList.add('tm-cracked');
+          burst(tubeTop(), 'big');
         }
         if (state === 'zero' && !reduced()) {
           card.classList.remove('tm-zero-party');
@@ -3455,7 +3447,7 @@
         sim = null;
         simToken++;
         $('test').hidden = true;
-        card.classList.remove('tm-test-on', 'tm-burst', 'tm-zero-party');
+        card.classList.remove('tm-test-on', 'tm-zero-party');
         if (ledger.netOre <= 0) card.classList.remove('tm-cracked');
         renderFigures(ledger);
         finish(ledger, false);
