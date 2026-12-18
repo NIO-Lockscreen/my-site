@@ -2343,11 +2343,11 @@
 
         <div class="stats reveal" aria-label="Studio stats">
           <div class="stat">
-            <div class="stat-num">8</div>
+            <div class="stat-num" id="live-app-count">9</div>
             <div class="stat-label">Live apps</div>
           </div>
           <div class="stat">
-            <div class="stat-num">3</div>
+            <div class="stat-num" id="app-store-count">4</div>
             <div class="stat-label">On the App Store</div>
           </div>
           <div class="stat">
@@ -2784,7 +2784,17 @@
       }
 
       // Spotlight that follows the pointer on app cards
-      const cards = [...document.querySelectorAll('.app')];
+      const cards = [...document.querySelectorAll('#apps .app-grid > .app')];
+      const storeIds = new Set();
+      let liveCount = 0;
+      cards.forEach((card) => {
+        const storeLink = card.querySelector('a.store[href^="https://apps.apple.com/"]');
+        const appId = storeLink && storeLink.href.match(/\/id(\d+)\/?(?:[?#]|$)/)?.[1];
+        if (appId) storeIds.add(appId);
+        if (appId || card.querySelector('.app-name a[href]')) liveCount++;
+      });
+      document.getElementById('app-store-count').textContent = storeIds.size;
+      document.getElementById('live-app-count').textContent = liveCount;
       cards.forEach((card) => {
         card.addEventListener('pointermove', (e) => {
           const r = card.getBoundingClientRect();
