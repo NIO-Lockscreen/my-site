@@ -21,6 +21,7 @@ Seksjonen `#transparent` på forsiden og mini-termometeret nederst på første s
 | `updated` | Datoen du sist førte noe (`ÅÅÅÅ-MM-DD`). Vises som «Last updated». Siden bruker den nyeste av denne og datoene i `tips`, aldri dagens dato. |
 | `paypalUrl` | Lenken bak tipsknappen. Må være en `https://`-lenke til `paypal.me` eller `paypal.com`. Er den tom eller feil, vises ingen knapp, bare «The tip button is coming soon». |
 | `tips` | Én rad per tips som faktisk er mottatt. |
+| `appStoreEstimatedUsdCents` | Valgfritt anslag i amerikanske cent (100 = US$1). Visningen er separat og påvirker ikke netto eller termometer. Fjern feltet når anslaget ikke lenger er aktuelt. |
 
 Hvert tips:
 

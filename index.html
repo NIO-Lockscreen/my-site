@@ -1654,6 +1654,7 @@
     .tm-cost-row--excluded { color: var(--muted); }
     .tm-cost-row small { display: block; font-size: 12px; color: var(--muted); }
     .tm-cost-row a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .tm-cost-row[hidden] { display: none; }
 
     /* The sum */
     .tm-math {
@@ -2704,6 +2705,10 @@
                   <dt><a href="https://www.apple.com/no/shop/buy-mac/macbook-neo">MacBook Neo (256 GB)</a><small>Actual purchase price · Not counted</small></dt>
                   <dd>7 790 kr</dd>
                 </div>
+                <div class="tm-cost-row tm-cost-row--excluded" data-tm="app-store-estimate-row" hidden>
+                  <dt>App Store proceeds<small>Unconfirmed estimate · Not counted in the meter</small></dt>
+                  <dd data-tm="app-store-estimate"></dd>
+                </div>
               </dl>
             </aside>
 
@@ -2919,6 +2924,8 @@
         const dates = tips.map((t) => t.date).concat(isDate(raw.updated) ? [raw.updated] : []).sort();
         return {
           costOre: raw.costOre,
+          appStoreEstimatedUsdCents: Number.isSafeInteger(raw.appStoreEstimatedUsdCents) && raw.appStoreEstimatedUsdCents > 0
+            ? raw.appStoreEstimatedUsdCents : null,
           grossOre,
           feeOre,
           netOre: grossOre - feeOre - raw.costOre,
@@ -2967,6 +2974,654 @@
       function renderText(L) {
         renderFigures(L);
         $('annual-fee').textContent = kr(L.costOre);
+        const estimate = L.appStoreEstimatedUsdCents;
+        $('app-store-estimate-row').hidden = estimate === null;
+        if (estimate !== null) {
+          $('app-store-estimate').textContent = '≈ US
+
+        if (L.paypalUrl) {
+          $('pay').href = L.paypalUrl;
+          $('pay').hidden = false;
+        } else {
+          $('pay-missing').hidden = false;
+        }
+
+        if (L.updated) {
+          $('updated').textContent = `Last updated ${fmtDate(L.updated)}`;
+          $('updated').hidden = false;
+        }
+
+        const list = $('tips');
+        list.textContent = '';
+        $('empty').hidden = L.tips.length > 0;
+        list.hidden = L.tips.length === 0;
+        L.tips.forEach((t, n) => {
+          const li = document.createElement('li');
+          li.hidden = n >= SHOWN_TIPS;
+          li.innerHTML = '<span class="tm-tip-amt"></span><span class="tm-tip-who">Anonymous</span><time></time>';
+          li.children[0].textContent = kr(t.grossOre);
+          li.children[2].dateTime = t.date;
+          li.children[2].textContent = fmtDate(t.date);
+          list.appendChild(li);
+        });
+        if (L.tips.length > SHOWN_TIPS) {
+          const more = $('more');
+          more.textContent = `Show all ${L.tips.length} tips`;
+          more.hidden = false;
+          more.addEventListener('click', () => {
+            list.querySelectorAll('li[hidden]').forEach((li) => { li.hidden = false; });
+            more.hidden = true;
+          });
+        }
+      }
+
+      // ---- Scale: ticks every 10 % of the costs, labels from the data ----
+      function buildScale(costOre) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const ticks = svg.querySelector('.tm-ticks');
+        const step = (Y_BOTTOM - Y_ZERO) / 10;
+        ticks.textContent = '';
+        for (let i = 0; Y_BOTTOM - step * i >= Y_TOP - 0.5; i++) {
+          if (i === 10) continue; // 0 kr has its own line
+          const y = Y_BOTTOM - step * i;
+          const line = document.createElementNS(NS, 'line');
+          line.setAttribute('x1', i % 5 === 0 ? 62 : 67);
+          line.setAttribute('x2', 74);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+          if (i % 5 === 0) line.setAttribute('class', 'tm-major');
+          ticks.appendChild(line);
+          if (i === 0 || i === 5) {
+            const label = document.createElementNS(NS, 'text');
+            label.setAttribute('x', 58);
+            label.setAttribute('y', y + 4.5);
+            label.setAttribute('text-anchor', 'end');
+            label.textContent = amount(-Math.round((costOre * (10 - i)) / 1000) * 100);
+            ticks.appendChild(label);
+          }
+        }
+        svg.querySelectorAll('.tm-zero line').forEach((l) => { l.setAttribute('y1', Y_ZERO); l.setAttribute('y2', Y_ZERO); });
+        svg.querySelector('.tm-zero-pill').setAttribute('y', Y_ZERO - 11);
+        svg.querySelector('.tm-zero-text').setAttribute('y', Y_ZERO + 4.5);
+      }
+
+      // ---- The liquid ----
+      let cost = 1;
+      let levelY = Y_BOTTOM;
+      const share = (ore) => Math.min(1, Math.max(0, ((ore + cost) / cost) * ZERO_AT));
+      const yFor = (ore) => Y_BOTTOM - (Y_BOTTOM - Y_TOP) * share(ore);
+      function level(y) {
+        levelY = y;
+        liquid.setAttribute('y', y.toFixed(2));
+        liquid.setAttribute('height', (470 - y).toFixed(2));
+        surface.setAttribute('y', (y - 1.5).toFixed(2));
+        surface.style.opacity = y < Y_BOTTOM - 2 ? '' : '0';
+        const warm = Math.min(1, Math.max(0, (Y_BOTTOM - y) / (Y_BOTTOM - Y_ZERO)));
+        card.style.setProperty('--cold', (1 - warm).toFixed(3));
+      }
+
+      // ---- The big number: one reel per digit ----
+      let pattern = '';
+      let shownOre = 0;
+      let strips = [];
+      function build(text) {
+        digits.textContent = '';
+        strips = [];
+        pattern = text.replace(/\d/g, '0');
+        for (const ch of text) {
+          if (/\d/.test(ch)) {
+            const reel = document.createElement('span');
+            const strip = document.createElement('span');
+            reel.className = 'tm-reel';
+            strip.className = 'tm-strip';
+            for (let k = 0; k < 30; k++) {
+              const d = document.createElement('span');
+              d.textContent = String(k % 10);
+              strip.appendChild(d);
+            }
+            reel.appendChild(strip);
+            digits.appendChild(reel);
+            strips.push(strip);
+          } else {
+            const c = document.createElement('span');
+            c.className = ch === NBSP ? 'tm-ch tm-sp' : 'tm-ch';
+            c.textContent = ch;
+            digits.appendChild(c);
+          }
+        }
+      }
+
+      // While counting, whole kroner; the final value is exact
+      function show(ore, exact) {
+        shownOre = ore;
+        const value = exact ? ore : Math.round(ore / 100) * 100;
+        const text = amount(value, true);
+        if (text.replace(/\d/g, '0') !== pattern) build(text);
+        const ds = text.replace(/\D/g, '');
+        strips.forEach((s, k) => { s.style.transform = `translateY(${-(10 + Number(ds[k]))}em)`; });
+        num.dataset.sign = signOf(value);
+      }
+
+      async function rollIn(ore) {
+        const text = amount(ore, true);
+        build(text);
+        num.dataset.sign = signOf(ore);
+        void digits.offsetWidth; // every reel starts on 0
+        num.classList.add('tm-rolling');
+        const ds = text.replace(/\D/g, '');
+        let longest = 0;
+        strips.forEach((s, k) => {
+          const dur = 1000 + k * 140;
+          const delay = k * 90;
+          longest = Math.max(longest, dur + delay);
+          s.style.setProperty('--dur', `${dur}ms`);
+          s.style.setProperty('--delay', `${delay}ms`);
+          s.style.transform = `translateY(${-(20 + Number(ds[k]))}em)`;
+        });
+        await wait(longest + 80);
+        num.classList.remove('tm-rolling');
+        show(ore, true);
+      }
+
+      // ---- States ----
+      const LABELS = { minus: 'In the red', zero: 'Break-even!', plus: 'In the black!' };
+      function setState(state, pop) {
+        card.dataset.state = state;
+        $('badge').textContent = LABELS[state];
+        if (pop && !reduced()) {
+          badge.classList.remove('tm-pop');
+          void badge.offsetWidth;
+          badge.classList.add('tm-pop');
+        }
+      }
+
+      function finish(L, celebrate) {
+        show(L.netOre, true);
+        level(yFor(L.netOre));
+        const state = L.netOre > 0 ? 'plus' : L.netOre === 0 ? 'zero' : 'minus';
+        if (state === 'plus') card.classList.add('tm-cracked');
+        card.classList.toggle('tm-over', L.netOre > OVER_ORE);
+        setState(state, celebrate && state !== 'minus');
+        if (state === 'zero' && celebrate && !reduced()) {
+          card.classList.add('tm-zero-party');
+          burst(svg.querySelector('.tm-zero-line'), 'gentle');
+        }
+      }
+
+      // The top of the glass, where shards and confetti burst out
+      const tubeTop = () => {
+        const r = svg.getBoundingClientRect();
+        const k = r.width / 200;
+        return { x: r.left + r.width / 2, y: r.top + 20 * k, w: 28 * k };
+      };
+
+      // ---- Particles: glass shards and confetti for plus, small sparks for 0 kr,
+      // a green splash and falling confetti where the column hits the top of the screen ----
+      function burst(origin, kind) {
+        if (reduced()) return;
+        const r = origin.getBoundingClientRect
+          ? origin.getBoundingClientRect()
+          : { left: origin.x - origin.w / 2, top: origin.y, width: origin.w, height: 0 };
+        const ox = r.left + r.width / 2;
+        const oy = r.top + r.height / 2;
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const canvas = document.createElement('canvas');
+        canvas.className = 'tm-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const COLORS = ['#a58bff', '#d77bff', '#ff7ab6', '#ffc29e', '#3ee6a6', '#5cc8ff', '#ffcf4a'];
+        const parts = [];
+
+        if (kind === 'big' || kind === 'shatter') {
+          for (let k = 0; k < (kind === 'big' ? 26 : 18); k++) {
+            const a = -Math.PI / 2 + rand(-1.25, 1.25);
+            const v = rand(4, 11);
+            const corners = 3 + (k % 2);
+            const pts = [];
+            for (let j = 0; j < corners; j++) {
+              const ang = (j / corners) * Math.PI * 2 + rand(-0.4, 0.4);
+              const rad = rand(3, 11);
+              pts.push([Math.cos(ang) * rad, Math.sin(ang) * rad]);
+            }
+            parts.push({ type: 'shard', x: ox + rand(-12, 12), y: oy + rand(-4, 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.3, drag: 0.99, rot: rand(0, 6.3), vr: rand(-0.25, 0.25), pts, life: 1, fade: rand(0.006, 0.011) });
+          }
+        }
+        if (kind === 'big') {
+          for (let k = 0; k < 130; k++) {
+            const a = -Math.PI / 2 + rand(-1.15, 1.15);
+            const v = rand(5, 15);
+            parts.push({ type: 'confetti', x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.16, drag: 0.982, rot: rand(0, 6.3), vr: rand(-0.3, 0.3), flip: rand(0, 6.3), vf: rand(0.1, 0.3), w: rand(5, 9), h: rand(8, 14), c: COLORS[k % COLORS.length], life: 1, fade: rand(0.003, 0.006) });
+          }
+        }
+        if (kind === 'splash') {
+          const GREENS = ['#3ee6a6', '#7df0c4', '#b9ffe1', '#2fd193', '#e6fff4'];
+          for (let k = 0; k < 70; k++) {
+            const side = k % 2 ? 1 : -1;
+            parts.push({ type: 'drop', x: ox + rand(-r.width / 2, r.width / 2), y: rand(0, 6), vx: side * rand(1, 10), vy: rand(0.3, 4.5), g: 0.24, drag: 0.985, rot: 0, vr: 0, size: rand(2.2, 5.5), c: GREENS[k % GREENS.length], life: 1, fade: rand(0.006, 0.011) });
+          }
+          for (let k = 0; k < 110; k++) {
+            parts.push({ type: 'confetti', x: rand(0, W), y: rand(-60, -6), vx: rand(-1.2, 1.2), vy: rand(1.5, 4.5), g: 0.05, drag: 0.99, rot: rand(0, 6.3), vr: rand(-0.2, 0.2), flip: rand(0, 6.3), vf: rand(0.08, 0.25), w: rand(5, 9), h: rand(8, 14), c: COLORS[k % COLORS.length], life: 1, fade: rand(0.0025, 0.0045) });
+          }
+        }
+        if (kind === 'gentle') {
+          for (let k = 0; k < 18; k++) {
+            parts.push({ type: 'spark', x: ox + rand(-r.width / 2, r.width / 2), y: oy + rand(-4, 4), vx: rand(-0.6, 0.6), vy: rand(-2.6, -0.8), g: 0.012, drag: 0.99, rot: 0, vr: rand(-0.05, 0.05), size: rand(2.5, 5.5), c: k % 3 ? '#ffd6bd' : '#ffffff', life: 1, fade: rand(0.012, 0.02) });
+          }
+        }
+
+        const t0 = performance.now();
+        let last = t0;
+        const tick = (now) => {
+          const dt = Math.min(3, (now - last) / 16.67);
+          last = now;
+          ctx.clearRect(0, 0, W, H);
+          let alive = 0;
+          for (const p of parts) {
+            if (p.life <= 0) continue;
+            const drag = Math.pow(p.drag, dt);
+            p.vx *= drag;
+            p.vy = p.vy * drag + p.g * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot = p.type === 'drop' ? Math.atan2(p.vy, p.vx) : p.rot + p.vr * dt;
+            p.life -= p.fade * dt;
+            if (p.life <= 0 || p.y > H + 60) { p.life = 0; continue; }
+            alive++;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, p.life * 1.6);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            if (p.type === 'confetti') {
+              p.flip += p.vf * dt;
+              ctx.scale(1, Math.cos(p.flip));
+              ctx.fillStyle = p.c;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            } else if (p.type === 'shard') {
+              ctx.beginPath();
+              p.pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(205, 238, 255, 0.32)';
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+              ctx.lineWidth = 1;
+              ctx.fill();
+              ctx.stroke();
+            } else if (p.type === 'drop') {
+              const stretch = Math.min(2.2, 1 + Math.hypot(p.vx, p.vy) * 0.08);
+              ctx.fillStyle = p.c;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.size * stretch, p.size * 0.8, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              const s = p.size;
+              ctx.fillStyle = p.c;
+              ctx.beginPath();
+              ctx.moveTo(0, -s);
+              ctx.quadraticCurveTo(0, 0, s, 0);
+              ctx.quadraticCurveTo(0, 0, 0, s);
+              ctx.quadraticCurveTo(0, 0, -s, 0);
+              ctx.quadraticCurveTo(0, 0, 0, -s);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          if (alive && now - t0 < 7000) requestAnimationFrame(tick); else canvas.remove();
+        };
+        requestAnimationFrame(tick);
+      }
+
+      // ---- Above +1 000 kr: the meter strains, then a green column bursts out of the top,
+      // hits the edge of the screen and falls back into the tube ----
+      async function overflow(from, to, alive = () => true) {
+        if (reduced()) {
+          card.classList.add('tm-cracked', 'tm-over');
+          show(to, true);
+          return;
+        }
+        meter.classList.add('tm-tense');
+        await wait(600);
+        meter.classList.remove('tm-tense');
+        if (!alive()) return;
+        card.classList.add('tm-cracked', 'tm-over');
+        burst(tubeTop(), 'shatter');
+
+        const jet = document.createElement('div');
+        jet.className = 'tm-jet';
+        jet.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(jet);
+        // reach: 0 = inside the tube, 1 = up to the top edge of the screen. Measured every frame, so scrolling can't detach it.
+        const place = (reach) => {
+          const r = svg.getBoundingClientRect();
+          const k = r.width / 200;
+          const base = r.top + 36 * k;
+          const h = Math.max(0, base) * reach;
+          jet.style.left = `${r.left + 85 * k}px`;
+          jet.style.width = `${30 * k}px`;
+          jet.style.top = `${base - h}px`;
+          jet.style.height = `${h}px`;
+        };
+
+        const y0 = levelY;
+        const rise = Math.min(820, Math.max(420, 300 + svg.getBoundingClientRect().top * 0.7));
+        await animate(rise, easeIn, (t) => {
+          place(t);
+          if (!alive()) return;
+          level(y0 + (Y_SURGE - y0) * Math.min(1, t * 4));
+          show(from + (to - from) * t);
+        });
+
+        // The hit: the top edge lights up, a green splash, confetti falls
+        const r = svg.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        jet.classList.add('is-hit');
+        const rim = document.createElement('div');
+        rim.className = 'tm-rim';
+        rim.setAttribute('aria-hidden', 'true');
+        rim.style.setProperty('--x', `${Math.round(x)}px`);
+        document.body.appendChild(rim);
+        setTimeout(() => rim.remove(), 1600);
+        burst({ x, y: 0, w: (30 * r.width) / 200 }, 'splash');
+        if (alive()) show(to, true);
+
+        await animate(420, (t) => t, () => place(1));
+        jet.classList.remove('is-hit');
+        await animate(650, easeIn, (t) => place(1 - t));
+        jet.remove();
+        if (!alive()) return;
+        const rest = yFor(to);
+        await animate(900, (t) => t, (t) => level(rest + (Y_SURGE - rest) * Math.exp(-6 * t) * Math.cos(7 * t)));
+      }
+
+      // ---- The show ----
+      async function play(L) {
+        const from = -L.costOre;
+        const over = L.netOre > OVER_ORE && !seen(OVER_KEY);
+        const goal = over ? OVER_ORE : L.netOre; // with the column still to come, the climb stops at +1 000 kr
+        const target = yFor(goal);
+        const celebrate = L.netOre > 0 && !seen();
+        if (L.netOre > 0 && !celebrate) card.classList.add('tm-cracked'); // it burst on an earlier visit
+
+        card.classList.add('tm-go');
+        level(yFor(from));
+        await wait(420);
+        await rollIn(from);
+
+        if (goal !== from) {
+          await wait(280);
+          const y0 = yFor(from);
+          if (!celebrate) {
+            const to = goal;
+            const dur = 1100 + 1500 * Math.min(1, Math.abs(to - from) / L.costOre);
+            await animate(dur, easeInOut, (t) => {
+              show(from + (to - from) * t);
+              level(y0 + (target - y0) * t);
+            });
+          } else {
+            // Fill to 0 kr, strain, burst through the top, land on the real figure
+            await animate(2300, easeInOut, (t) => {
+              show(from * (1 - t));
+              level(y0 + (Y_ZERO - y0) * t);
+            });
+            show(0, true);
+            meter.classList.add('tm-tense');
+            await wait(620);
+            meter.classList.remove('tm-tense');
+            const counting = animate(1300, easeOut, (t) => show(goal * t));
+            await animate(380, easeIn, (t) => level(Y_ZERO + (Y_SURGE - Y_ZERO) * t));
+            remember();
+            card.classList.add('tm-cracked');
+            burst(tubeTop(), 'big');
+            await animate(1100, (t) => t, (t) => level(target + (Y_SURGE - target) * Math.exp(-6 * t) * Math.cos(7 * t)));
+            await counting;
+          }
+        }
+        if (over) {
+          setState('plus', true);
+          remember(OVER_KEY);
+          await overflow(goal, L.netOre);
+        }
+        finish(L, !over);
+      }
+
+      // ---- Mini meter at the bottom of the first screen ----
+      function setupMini(L) {
+        if (!mini) return;
+        const x = MX_START + (MX_END - MX_START) * share(L.netOre);
+        mini.style.setProperty('--fill', ((x - MX_FILL0) / MX_FILL_W).toFixed(3));
+        mini.style.setProperty('--cold', Math.max(0, 1 - share(L.netOre) / ZERO_AT).toFixed(3));
+        mini.dataset.sign = signOf(L.netOre);
+        mini.querySelector('[data-tm-mini="num"]').textContent = kr(L.netOre, true);
+        const hero = document.querySelector('.hero');
+        if (!hero || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver((entries) => {
+          mini.classList.toggle('is-shown', entries[0].isIntersecting);
+        }, { rootMargin: '0px 0px -25% 0px' }).observe(hero);
+      }
+
+      // ---- Test mode: Q turns it on, every Q after that adds a simulated 100 kr tip ----
+      // Nothing is saved and the real figures come back on exit. The tip list stays real.
+      const STEP_ORE = 10000;
+      let ledger = null;
+      let introState = 'idle';
+      let introRun = null;
+      let unwatch = null;
+      let sim = null;
+      let simToken = 0;
+      const stateOf = (ore) => (ore > 0 ? 'plus' : ore === 0 ? 'zero' : 'minus');
+      const simLedger = () => ({ ...ledger, grossOre: sim.gross, netOre: sim.gross - ledger.feeOre - ledger.costOre });
+
+      async function enterTest() {
+        if (!ledger || sim) return;
+        if (introState === 'idle') {
+          if (unwatch) unwatch();
+          card.classList.add('tm-go');
+          finish(ledger, false);
+          introState = 'done';
+        } else if (introState === 'running') {
+          await introRun;
+          if (sim) return;
+        }
+        sim = { gross: ledger.grossOre, burst: ledger.netOre > 0, over: ledger.netOre > OVER_ORE, jet: false };
+        $('step').textContent = kr(STEP_ORE);
+        $('test').hidden = false;
+        card.classList.add('tm-test-on');
+        renderFigures(simLedger(), true);
+        const top = card.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
+      }
+
+      function chip() {
+        if (reduced()) return;
+        const el = document.createElement('span');
+        el.className = 'tm-chip';
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = kr(STEP_ORE, true);
+        meter.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+
+      async function simStep() {
+        sim.gross += STEP_ORE;
+        const L = simLedger();
+        const to = L.netOre;
+        renderFigures(L, true);
+        chip();
+        if (sim.jet) return; // the column is in the air: it lands on the newest figure
+        const token = ++simToken;
+        const from = shownOre;
+        if (to > OVER_ORE && !sim.over) {
+          const live = sim;
+          live.over = true;
+          live.burst = true;
+          live.jet = true;
+          setState('plus', card.dataset.state !== 'plus');
+          await overflow(from, to, () => sim === live && token === simToken);
+          live.jet = false;
+          if (sim !== live || token !== simToken) return;
+          const latest = simLedger().netOre;
+          show(latest, true);
+          level(yFor(latest));
+          return;
+        }
+        const y0 = levelY;
+        const y1 = yFor(to);
+        if (!reduced()) {
+          await animate(650, easeOut, (t) => {
+            if (token !== simToken) return;
+            show(from + (to - from) * t);
+            level(y0 + (y1 - y0) * t);
+          });
+          if (token !== simToken) return; // a newer Q took over
+        }
+        show(to, true);
+        level(y1);
+        const state = stateOf(to);
+        if (state === 'plus' && !sim.burst) {
+          sim.burst = true;
+          card.classList.add('tm-cracked');
+          burst(tubeTop(), 'big');
+        }
+        if (state === 'zero' && !reduced()) {
+          card.classList.remove('tm-zero-party');
+          void card.offsetWidth;
+          card.classList.add('tm-zero-party');
+          burst(svg.querySelector('.tm-zero-line'), 'gentle');
+        }
+        setState(state, card.dataset.state !== state);
+      }
+
+      function exitTest() {
+        if (!sim) return;
+        sim = null;
+        simToken++;
+        $('test').hidden = true;
+        card.classList.remove('tm-test-on', 'tm-zero-party');
+        if (ledger.netOre <= 0) card.classList.remove('tm-cracked');
+        renderFigures(ledger);
+        finish(ledger, false);
+      }
+
+      $('test-exit').addEventListener('click', exitTest);
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        const el = e.target;
+        if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+        if (e.key === 'q' || e.key === 'Q') {
+          if (sim) simStep(); else enterTest();
+        } else if (e.key === 'Escape' && sim) {
+          exitTest();
+        }
+      });
+
+      function start(L) {
+        ledger = L;
+        cost = L.costOre;
+        if (L.netOre <= 0) forget(); // a later climb past 0 kr gets its own burst
+        if (L.netOre <= OVER_ORE) forget(OVER_KEY); // and a later climb past +1 000 kr its own column
+        renderText(L);
+        buildScale(L.costOre);
+        setupMini(L);
+        setState('minus');
+
+        if (reduced() || !('IntersectionObserver' in window)) {
+          card.classList.add('tm-go');
+          finish(L, false);
+          introState = 'done';
+          return;
+        }
+        // On phones and touchscreens, show the real amount immediately. Only
+        // the celebratory effects wait for the user to reach the gauge.
+        const quickDisplay = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+        if (quickDisplay) {
+          finish(L, false);
+          if (L.netOre < 0 || (L.netOre > 0 && seen() && (L.netOre <= OVER_ORE || seen(OVER_KEY)))) {
+            introState = 'done';
+            return;
+          }
+          if (L.netOre > 0 && !seen()) card.classList.remove('tm-cracked');
+        } else {
+          level(yFor(-L.costOre));
+        }
+
+        const playMobileMilestone = async () => {
+          if (L.netOre === 0) {
+            finish(L, true);
+            return;
+          }
+          if (!seen()) {
+            remember();
+            card.classList.add('tm-cracked');
+            burst(tubeTop(), 'big');
+          }
+          if (L.netOre > OVER_ORE && !seen(OVER_KEY)) {
+            remember(OVER_KEY);
+            await overflow(L.netOre, L.netOre);
+          }
+          finish(L, false);
+        };
+
+        // Desktop retains its full-meter entrance. Mobile only gates the effects.
+        // offsetTop gives the meter's place without its entrance transform.
+        const nav = document.querySelector('.nav');
+        let hold = 0;
+        let frame = 0;
+        const check = () => {
+          frame = 0;
+          let y = 0;
+          for (let el = meter; el; el = el.offsetParent) y += el.offsetTop;
+          const top = y - window.scrollY;
+          const h = meter.offsetHeight;
+          const navH = nav ? nav.getBoundingClientRect().bottom : 0;
+          const bottom = quickDisplay ? (window.visualViewport?.height ?? window.innerHeight) : window.innerHeight;
+          const visible = Math.min(top + h, bottom) - Math.max(top, navH);
+          clearTimeout(hold);
+          if (h <= 0 || bottom <= navH || visible < Math.min(h, bottom - navH) * (quickDisplay ? 0.6 : 0.95)) return;
+          if (quickDisplay && (top < navH || top >= bottom)) return;
+          hold = setTimeout(() => {
+            if (introState !== 'idle') return;
+            unwatch();
+            introState = 'running';
+            introRun = (quickDisplay ? playMobileMilestone() : play(L)).then(() => { introState = 'done'; });
+          }, quickDisplay ? 100 : 200);
+        };
+        const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        unwatch = () => {
+          clearTimeout(hold);
+          cancelAnimationFrame(frame);
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        };
+        check();
+      }
+
+      fetch(DATA_URL, { mode: 'cors', credentials: 'same-origin' })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((raw) => start(readLedger(raw)))
+        .catch((err) => {
+          console.error('Transparent Mode:', err);
+          card.dataset.state = 'error';
+          card.classList.add('tm-go');
+          $('error').hidden = false;
+        });
+    })();
+  </script>
+</body>
+</html>
+ + new Intl.NumberFormat('en-US', {
+            maximumFractionDigits: 2,
+          }).format(estimate / 100);
+        }
 
         if (L.paypalUrl) {
           $('pay').href = L.paypalUrl;
