@@ -2,6 +2,24 @@
 
 Statisk side (`index.html`) uten byggesteg. Ligger på Vercel og publiseres når `main` oppdateres.
 
+## Apper og hylla
+
+Prislisten i seksjonen `#apps` er kilden til alt: hver `<li class="app">` blir både en rad i listen og en boks på hylla øverst, og tellerne («9 apps are live») regnes ut fra radene. En ny app legges derfor inn ett sted:
+
+| Felt på raden | Betydning |
+| --- | --- |
+| `data-cat` | Filtrene appen hører til: `ios`, `game`, `health`, `tools`. |
+| `data-lines` | Navnet på boksen, delt i linjer med `\|`. |
+| `data-art` | Tegningen på forsiden. `wave` viser til `<symbol id="art-wave">` øverst i `index.html` (200×300). |
+| `data-box` | Høyde i forhold til bredde, og størrelse på hylla: `1.6 .95`. |
+| `--c`, `--on` | Farge på boksen og teksten på den. |
+
+En app uten pris ennå får `<p class="app-price price is-word">Soon</p>`. Lenker til App Store må ha `class="store"` for å telles med.
+
+QR-koden på boksen til QR Code Generator er ekte og peker til appen. Endres adressen, må koden tegnes på nytt.
+
+Skriftene (Archivo og Schibsted Grotesk, begge under SIL Open Font License) ligger i `assets/fonts`, så siden ikke henter noe fra Google.
+
 ## Transparent Mode
 
 Seksjonen `#transparent` på forsiden og mini-termometeret nederst på første skjerm henter alt fra én fil: **`transparent-mode.json`**. Ingen beløp står i HTML eller JavaScript.
