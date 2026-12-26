@@ -2076,10 +2076,22 @@
     .hellcoil-gallery { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-content: center; padding: clamp(14px,2.4vw,28px); border-left: 1px solid var(--line); }
     .hellcoil-gallery figure { min-width: 0; margin: 0; }
     .hellcoil-gallery figure:first-child { grid-column: 1/-1; }
-    .hellcoil-gallery a { display: block; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #130e10; }
+    .hellcoil-gallery a { display: block; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #130e10; cursor: zoom-in; }
     .hellcoil-gallery a:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
     .hellcoil-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
     .hellcoil-gallery figcaption { font-size: 11.5px; color: var(--faint); margin: 5px 2px 0; }
+
+    /* Full-size screenshots stay on the page. Native dialog supplies focus trapping and Escape. */
+    .hellcoil-lightbox { position: fixed; inset: 0; margin: auto; border: 0; padding: 0; background: transparent; color: #fff; width: min(94vw, 1500px); max-width: none; max-height: 92vh; overflow: visible; }
+    .hellcoil-lightbox::backdrop { background: rgba(5,5,7,.91); backdrop-filter: blur(8px); }
+    .hellcoil-lightbox figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
+    .hellcoil-lightbox img { display: block; max-width: 100%; width: auto; height: auto; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); object-fit: contain; border-radius: 8px; box-shadow: 0 18px 80px #0009; }
+    .hellcoil-lightbox figcaption { text-align: center; font-size: 13px; color: #ddd; padding: 0 8px; }
+    .hellcoil-lightbox-close { display: grid; place-items: center; margin: 0 0 10px auto; width: 44px; height: 44px; border: 1px solid #ffffff40; border-radius: 50%; color: #fff; background: #202025; cursor: pointer; font: 28px/1 system-ui,sans-serif; }
+    .hellcoil-lightbox-close:hover { background: #3c3031; }
+    .hellcoil-lightbox-close:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
+    html.hellcoil-lightbox-open { overflow: hidden; }
+
     .hellcoil-feature + .patch { margin-top: 18px; }
     @media(max-width: 850px) { .hellcoil-feature { grid-template-columns: 1fr; } .hellcoil-gallery { border-left: 0; border-top: 1px solid var(--line); } }
     @media(max-width: 520px) { .hellcoil-gallery { padding: 12px; gap: 8px; } .hellcoil-gallery figcaption { font-size: 10px; } .hellcoil-badges { margin: 16px 0 20px; } }
@@ -2280,15 +2292,15 @@
           </div>
           <div class="hellcoil-gallery" aria-label="Actual Hellcoil gameplay screenshots">
             <figure>
-              <a href="assets/hellcoil/reliquary.webp" target="_blank" rel="noopener noreferrer" aria-label="View the Reliquary screenshot full size"><img src="assets/hellcoil/reliquary.webp" width="1120" height="630" alt="The Reliquary, with reflective stone floors, enemies and the evolved Gravemaker" loading="lazy" decoding="async" /></a>
+              <a href="assets/hellcoil/reliquary.webp" aria-haspopup="dialog" aria-label="View the Reliquary screenshot full size"><img src="assets/hellcoil/reliquary.webp" width="1120" height="630" alt="The Reliquary, with reflective stone floors, enemies and the evolved Gravemaker" loading="lazy" decoding="async" /></a>
               <figcaption>The Reliquary · Gravemaker</figcaption>
             </figure>
             <figure>
-              <a href="assets/hellcoil/drowned-choir.webp" target="_blank" rel="noopener noreferrer" aria-label="View the Drowned Choir screenshot full size"><img src="assets/hellcoil/drowned-choir.webp" width="1280" height="720" alt="The Drowned Choir, featuring blue illumination and the Swarm Queen" loading="lazy" decoding="async" /></a>
+              <a href="assets/hellcoil/drowned-choir.webp" aria-haspopup="dialog" aria-label="View the Drowned Choir screenshot full size"><img src="assets/hellcoil/drowned-choir.webp" width="1280" height="720" alt="The Drowned Choir, featuring blue illumination and the Swarm Queen" loading="lazy" decoding="async" /></a>
               <figcaption>The Drowned Choir</figcaption>
             </figure>
             <figure>
-              <a href="assets/hellcoil/glyph-vault.webp" target="_blank" rel="noopener noreferrer" aria-label="View the Glyph Vault screenshot full size"><img src="assets/hellcoil/glyph-vault.webp" width="1280" height="720" alt="The Glyph Vault, with golden Black Dawn weapon and varied enemies" loading="lazy" decoding="async" /></a>
+              <a href="assets/hellcoil/glyph-vault.webp" aria-haspopup="dialog" aria-label="View the Glyph Vault screenshot full size"><img src="assets/hellcoil/glyph-vault.webp" width="1280" height="720" alt="The Glyph Vault, with golden Black Dawn weapon and varied enemies" loading="lazy" decoding="async" /></a>
               <figcaption>The Glyph Vault</figcaption>
             </figure>
           </div>
@@ -3682,6 +3694,48 @@
           card.classList.add('tm-go');
           $('error').hidden = false;
         });
+    })();
+  </script>
+
+  <dialog class="hellcoil-lightbox" id="hellcoil-lightbox" aria-label="Hellcoil screenshot">
+    <button type="button" class="hellcoil-lightbox-close" aria-label="Close screenshot" autofocus>×</button>
+    <figure>
+      <img alt="" />
+      <figcaption></figcaption>
+    </figure>
+  </dialog>
+  <script>
+    (() => {
+      const dialog = document.getElementById('hellcoil-lightbox');
+      if (typeof dialog.showModal !== 'function') return;
+      const image = dialog.querySelector('img');
+      const caption = dialog.querySelector('figcaption');
+      let opener = null;
+      document.querySelectorAll('.hellcoil-gallery a').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          event.preventDefault();
+          opener = link;
+          image.src = link.href;
+          image.alt = link.querySelector('img').alt;
+          caption.textContent = link.closest('figure').querySelector('figcaption').textContent;
+          dialog.showModal();
+          document.documentElement.classList.add('hellcoil-lightbox-open');
+        });
+      });
+      dialog.querySelector('button').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) {
+          const rect = dialog.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        }
+      });
+      dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('hellcoil-lightbox-open');
+        image.removeAttribute('src');
+        if (opener) opener.focus({ preventScroll: true });
+        opener = null;
+      });
     })();
   </script>
 </body>
