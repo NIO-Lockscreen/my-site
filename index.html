@@ -2065,6 +2065,25 @@
       .ring { --p: 301deg; }
       .bar i { width: 72%; }
     }
+
+    /* Hellcoil launch: real game captures, locally hosted static WebP files. */
+    .hellcoil-feature { scroll-margin-top: 100px; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); background: radial-gradient(ellipse at 95% 10%, rgba(220,65,25,.16), transparent 55%), linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); box-shadow: 0 48px 120px -75px rgba(255,72,35,.6); }
+    .hellcoil-feature .post-copy { align-self: center; }
+    .hellcoil-feature h3 { margin: 16px 0; font-size: clamp(40px,5vw,64px); }
+    .hellcoil-feature .hellcoil-accent { color: #ff815f; }
+    .hellcoil-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+    .hellcoil-badges span { border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 10px; font-size: 12px; color: var(--muted); font-weight: 650; }
+    .hellcoil-gallery { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-content: center; padding: clamp(14px,2.4vw,28px); border-left: 1px solid var(--line); }
+    .hellcoil-gallery figure { min-width: 0; margin: 0; }
+    .hellcoil-gallery figure:first-child { grid-column: 1/-1; }
+    .hellcoil-gallery a { display: block; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #130e10; }
+    .hellcoil-gallery a:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
+    .hellcoil-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+    .hellcoil-gallery figcaption { font-size: 11.5px; color: var(--faint); margin: 5px 2px 0; }
+    .hellcoil-feature + .patch { margin-top: 18px; }
+    @media(max-width: 850px) { .hellcoil-feature { grid-template-columns: 1fr; } .hellcoil-gallery { border-left: 0; border-top: 1px solid var(--line); } }
+    @media(max-width: 520px) { .hellcoil-gallery { padding: 12px; gap: 8px; } .hellcoil-gallery figcaption { font-size: 10px; } .hellcoil-badges { margin: 16px 0 20px; } }
+
   </style>
 </head>
 <body>
@@ -2158,9 +2177,9 @@
   <main id="top">
     <!-- ============ HERO ============ -->
     <header class="hero wrap">
-      <a class="announce reveal" href="#post-simplycal-ai">
-        <span class="announce-tag">Update</span>
-        <span>SimplyCal: AI agent sync<span class="announce-extra"> · log meals without typing each item</span></span>
+      <a class="announce reveal" href="#post-hellcoil">
+        <span class="announce-tag">New game</span>
+        <span>Hellcoil<span class="announce-extra"> · a 3D roguelike in under 1 MB</span></span>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
       </a>
 
@@ -2243,6 +2262,38 @@
         <h2 class="section-title reveal" id="news-title" style="--d:.06s">Latest from <span class="serif">the studio</span></h2>
 
         <!-- Newest post first. Copy this <article> to add another post. -->
+        <article class="post hellcoil-feature reveal" id="post-hellcoil" aria-labelledby="post-hellcoil-title">
+          <div class="post-copy">
+            <div class="post-meta">
+              <span class="pill-new">New game</span>
+              <time datetime="2026-12-26">26 December 2026</time>
+              <span class="meta-dot hide-sm" aria-hidden="true"></span>
+              <span>AI coding experiment</span>
+            </div>
+            <h3 id="post-hellcoil-title">Hellcoil <span class="serif hellcoil-accent">in under 1 MB.</span></h3>
+            <p>I challenged Opus 5.6 to make a visually impressive game under 1 MB, with raid-lite encounters and roguelike mechanics. <strong>I’m so impressed!</strong></p>
+            <div class="hellcoil-badges" aria-label="Game features">
+              <span>10 rooms</span><span>5 evolving weapons</span><span>Procedural 3D graphics</span><span>&lt; 1 MB</span>
+            </div>
+            <a class="btn btn-primary" href="https://hellcoil.vercel.app/" target="_blank" rel="noopener noreferrer">Play Hellcoil <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
+            <p style="font-size:13px;margin-top:15px">On mobile? Try the Tech Demo to see the game in action.</p>
+          </div>
+          <div class="hellcoil-gallery" aria-label="Actual Hellcoil gameplay screenshots">
+            <figure>
+              <a href="assets/hellcoil/reliquary.webp" target="_blank" rel="noopener noreferrer" aria-label="View the Reliquary screenshot full size"><img src="assets/hellcoil/reliquary.webp" width="1120" height="630" alt="The Reliquary, with reflective stone floors, enemies and the evolved Gravemaker" loading="lazy" decoding="async" /></a>
+              <figcaption>The Reliquary · Gravemaker</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/hellcoil/drowned-choir.webp" target="_blank" rel="noopener noreferrer" aria-label="View the Drowned Choir screenshot full size"><img src="assets/hellcoil/drowned-choir.webp" width="1280" height="720" alt="The Drowned Choir, featuring blue illumination and the Swarm Queen" loading="lazy" decoding="async" /></a>
+              <figcaption>The Drowned Choir</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/hellcoil/glyph-vault.webp" target="_blank" rel="noopener noreferrer" aria-label="View the Glyph Vault screenshot full size"><img src="assets/hellcoil/glyph-vault.webp" width="1280" height="720" alt="The Glyph Vault, with golden Black Dawn weapon and varied enemies" loading="lazy" decoding="async" /></a>
+              <figcaption>The Glyph Vault</figcaption>
+            </figure>
+          </div>
+        </article>
+
         <article class="patch reveal" id="post-simplycal-ai" style="--d:.12s" aria-labelledby="post-simplycal-ai-title">
           <span class="mini-icon" style="--c1:#ff2d7a;--c2:#ff8a00" aria-hidden="true"><img src="assets/icons/simplycal.jpg" width="192" height="192" alt="" decoding="async" /></span>
           <div>
@@ -2353,7 +2404,7 @@
 
         <div class="stats reveal" aria-label="Studio stats">
           <div class="stat">
-            <div class="stat-num" id="live-app-count">9</div>
+            <div class="stat-num" id="live-app-count">10</div>
             <div class="stat-label">Live apps</div>
           </div>
           <div class="stat">
@@ -2391,6 +2442,20 @@
         </div>
 
         <div class="app-grid">
+          <article class="app reveal" data-cat="game" style="--c1:#8e1715;--c2:#ff7041;--glow:rgba(255,70,32,.32);--d:0s">
+            <div class="app-top">
+              <div class="app-icon" aria-hidden="true"><img src="assets/icons/hellcoil.webp" width="192" height="192" alt="" decoding="async" /></div>
+              <div class="badges"><span class="badge badge-free">Free browser game</span></div>
+            </div>
+            <p class="app-tag">Game · FPS</p>
+            <h3 class="app-name"><a class="stretched" href="https://hellcoil.vercel.app/" target="_blank" rel="noopener noreferrer">Hellcoil</a></h3>
+            <p class="app-desc">A visually ambitious, sub-1 MB roguelike FPS with raid-lite encounters, evolving weapons and ten distinct rooms.</p>
+            <div class="app-foot">
+              <span class="foot-note">Play in browser</span>
+              <span class="go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-up-right" /></svg></span>
+            </div>
+          </article>
+
           <article class="app app-ios reveal" data-cat="ios tools" style="--c1:#f47787;--c2:#9464f1;--glow:rgba(193,103,214,.28);--d:0s">
             <div class="app-top">
               <div class="app-icon" aria-hidden="true"><img src="assets/icons/ringtonestudio-free.jpg" width="192" height="192" alt="" decoding="async" /></div>
