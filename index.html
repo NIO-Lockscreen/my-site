@@ -2082,23 +2082,24 @@
     .hellcoil-gallery figcaption { font-size: 11.5px; color: var(--faint); margin: 5px 2px 0; }
 
     /* Full-size screenshots stay on the page. Native dialog supplies focus trapping and Escape. */
-    .hellcoil-lightbox { position: fixed; inset: 0; margin: auto; border: 0; padding: 0; background: transparent; color: #fff; width: min(94vw, 1500px); max-width: none; max-height: 92vh; overflow: visible; }
+    .hellcoil-lightbox { position: fixed; inset: 0; margin: auto; border: 0; padding: 0; background: transparent; color: #fff; width: min(94vw, 1500px); max-width: none; max-height: 92vh; max-height: 92dvh; overflow: visible; }
     .hellcoil-lightbox::backdrop { background: rgba(5,5,7,.91); backdrop-filter: blur(8px); }
-    .hellcoil-lightbox figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
-    .hellcoil-lightbox img { display: block; max-width: 100%; width: auto; height: auto; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); object-fit: contain; border-radius: 8px; box-shadow: 0 18px 80px #0009; }
+    .hellcoil-lightbox figure { margin: 0; padding-top: 54px; display: grid; justify-items: center; gap: 12px; }
+    .hellcoil-lightbox-stage { position: relative; display: grid; place-items: center; width: fit-content; max-width: 100%; padding-inline: 64px; }
+    .hellcoil-lightbox img { display: block; max-width: min(calc(94vw - 128px), 1372px); width: auto; height: auto; max-height: calc(92vh - 96px); max-height: calc(92dvh - 96px); object-fit: contain; border-radius: 8px; box-shadow: 0 18px 80px #0009; }
     .hellcoil-lightbox figcaption { text-align: center; font-size: 13px; color: #ddd; padding: 0 8px; }
-    .hellcoil-lightbox-close { display: grid; place-items: center; margin: 0 0 10px auto; width: 44px; height: 44px; border: 1px solid #ffffff40; border-radius: 50%; color: #fff; background: #202025; cursor: pointer; font: 28px/1 system-ui,sans-serif; }
-    .hellcoil-lightbox-close:hover { background: #3c3031; }
-    .hellcoil-lightbox-close:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
-    .hellcoil-lightbox-stage { position: relative; display: grid; place-items: center; }
-    .hellcoil-lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #ffffff60; border-radius: 50%; color: #fff; background: rgba(22,22,28,.88); cursor: pointer; font: 32px/1 system-ui,sans-serif; box-shadow: 0 4px 18px #0008; }
+    .hellcoil-lightbox-close, .hellcoil-lightbox-nav { position: absolute; z-index: 1; display: grid; place-items: center; margin: 0; padding: 0; border-radius: 50%; color: #fff; cursor: pointer; appearance: none; line-height: 1; }
+    .hellcoil-lightbox-close { top: -54px; right: 2px; width: 44px; height: 44px; border: 1px solid #ffffff40; background: #202025; }
+    .hellcoil-lightbox-nav { top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: 1px solid #ffffff60; background: rgba(22,22,28,.88); box-shadow: 0 4px 18px #0008; }
+    .hellcoil-lightbox-close svg, .hellcoil-lightbox-nav svg { display: block; width: 24px; height: 24px; pointer-events: none; }
+    .hellcoil-lightbox-close svg { width: 21px; height: 21px; }
     .hellcoil-lightbox-nav[hidden] { display: none; }
-    .hellcoil-lightbox-prev { left: 10px; }
-    .hellcoil-lightbox-next { right: 10px; }
-    .hellcoil-lightbox-nav:hover { background: #3c3031; }
-    .hellcoil-lightbox-nav:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
+    .hellcoil-lightbox-prev { left: 0; }
+    .hellcoil-lightbox-next { right: 0; }
+    .hellcoil-lightbox-close:hover, .hellcoil-lightbox-nav:hover { background: #3c3031; }
+    .hellcoil-lightbox-close:focus-visible, .hellcoil-lightbox-nav:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
     .hellcoil-lightbox-count { color: #bbb; margin-left: 8px; white-space: nowrap; }
-    @media(max-width: 520px) { .hellcoil-lightbox-nav { width: 44px; height: 44px; } .hellcoil-lightbox-prev { left: 5px; } .hellcoil-lightbox-next { right: 5px; } }
+    @media(max-width: 520px) { .hellcoil-lightbox-stage { padding-inline: 0; } .hellcoil-lightbox img { max-width: 94vw; } .hellcoil-lightbox-nav { width: 44px; height: 44px; } .hellcoil-lightbox-prev { left: 5px; } .hellcoil-lightbox-next, .hellcoil-lightbox-close { right: 5px; } }
     html.hellcoil-lightbox-open { overflow: hidden; }
 
     .hellcoil-feature + .hellcoil-feature, .hellcoil-feature + .patch { margin-top: 18px; }
@@ -3761,15 +3762,15 @@
   </script>
 
   <dialog class="hellcoil-lightbox" id="hellcoil-lightbox" aria-label="Hellcoil screenshot">
-    <button type="button" class="hellcoil-lightbox-close" aria-label="Close screenshot" autofocus>×</button>
-    <div class="hellcoil-lightbox-stage">
-      <button type="button" class="hellcoil-lightbox-nav hellcoil-lightbox-prev" aria-label="Previous screenshot">‹</button>
-      <figure>
+    <figure>
+      <div class="hellcoil-lightbox-stage">
+        <button type="button" class="hellcoil-lightbox-close" aria-label="Close screenshot" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+        <button type="button" class="hellcoil-lightbox-nav hellcoil-lightbox-prev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 5L8.5 12L15.5 19"/></svg></button>
         <img alt="" />
-        <figcaption aria-live="polite"><span class="hellcoil-lightbox-caption"></span><span class="hellcoil-lightbox-count"></span></figcaption>
-      </figure>
-      <button type="button" class="hellcoil-lightbox-nav hellcoil-lightbox-next" aria-label="Next screenshot">›</button>
-    </div>
+        <button type="button" class="hellcoil-lightbox-nav hellcoil-lightbox-next" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 5L15.5 12L8.5 19"/></svg></button>
+      </div>
+      <figcaption aria-live="polite"><span class="hellcoil-lightbox-caption"></span><span class="hellcoil-lightbox-count"></span></figcaption>
+    </figure>
   </dialog>
   <script>
     (() => {
