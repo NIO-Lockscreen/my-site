@@ -2092,7 +2092,13 @@
     .hellcoil-lightbox-close:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
     html.hellcoil-lightbox-open { overflow: hidden; }
 
-    .hellcoil-feature + .patch { margin-top: 18px; }
+    .hellcoil-feature + .hellcoil-feature, .hellcoil-feature + .patch { margin-top: 18px; }
+    .hellcoil-iii { background: radial-gradient(ellipse at 95% 10%, rgba(199,152,64,.17), transparent 55%), linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02)); box-shadow: 0 48px 120px -75px rgba(217,164,65,.6); }
+    .hellcoil-iii .hellcoil-accent { color: #e9c985; }
+    .hellcoil-series-link { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+    .hellcoil-series-link:hover, .hellcoil-series-link:focus-visible { color: #ff815f; }
+    .hellcoil-series-link svg { width: 16px; height: 16px; }
+    .app-icon .hellcoil-iii-icon { width: 100%; height: 100%; object-fit: cover; }
     @media(max-width: 850px) { .hellcoil-feature { grid-template-columns: 1fr; } .hellcoil-gallery { border-left: 0; border-top: 1px solid var(--line); } }
     @media(max-width: 520px) { .hellcoil-gallery { padding: 12px; gap: 8px; } .hellcoil-gallery figcaption { font-size: 10px; } .hellcoil-badges { margin: 16px 0 20px; } }
 
@@ -2274,6 +2280,39 @@
         <h2 class="section-title reveal" id="news-title" style="--d:.06s">Latest from <span class="serif">the studio</span></h2>
 
         <!-- Newest post first. Copy this <article> to add another post. -->
+        <article class="post hellcoil-feature hellcoil-iii reveal" id="post-hellcoil-iii" aria-labelledby="post-hellcoil-iii-title">
+          <div class="post-copy">
+            <div class="post-meta">
+              <span class="pill-new">New game</span>
+              <time datetime="2026-12-28">28 December 2026</time>
+              <span class="meta-dot hide-sm" aria-hidden="true"></span>
+              <span>AI coding experiment</span>
+            </div>
+            <h3 id="post-hellcoil-iii-title">Hellcoil <span class="serif hellcoil-accent">III.</span></h3>
+            <p><strong>Same universe. A whole new perspective.</strong> Hellcoil III takes the series into dark, isometric action RPG territory. Master deliberate melee combat, evolve weapons, combine armour synergies and forge your own build across ten varied areas. All rendered procedurally in your browser.</p>
+            <div class="hellcoil-badges" aria-label="Game features">
+              <span>Isometric soulslike RPG</span><span>10 areas</span><span>Evolving gear</span><span>Under 1 MB</span>
+            </div>
+            <a class="btn btn-primary" href="https://hellcoil3.vercel.app/" target="_blank" rel="noopener noreferrer">Play Hellcoil III <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
+            <p style="font-size:13px;margin-top:15px">Built for PC with keyboard, mouse and gamepad support. Mobile play requires a controller or keyboard.</p>
+            <a class="hellcoil-series-link" href="#post-hellcoil">Explore Hellcoil II, the original FPS <svg class="icon" aria-hidden="true"><use href="#i-arrow-down" /></svg></a>
+          </div>
+          <div class="hellcoil-gallery" aria-label="Actual Hellcoil III gameplay screenshots">
+            <figure>
+              <a href="assets/hellcoil3/pyre-martyr.jpg" aria-haspopup="dialog" aria-label="View the Worldspine combat screenshot full size"><img src="assets/hellcoil3/pyre-martyr.jpg" width="1120" height="630" alt="Isometric Worldspine combat, a violet armoured hero surrounded by glowing orange spell effects and enemies" loading="lazy" decoding="async" /></a>
+              <figcaption>Worldspine · Melee encounters</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/hellcoil3/shield-shattered.jpg" aria-haspopup="dialog" aria-label="View the Gravemaker screenshot full size"><img src="assets/hellcoil3/shield-shattered.jpg" width="1120" height="630" alt="The Gravemaker interrupts an enemy's shield with a luminous circular shockwave" loading="lazy" decoding="async" /></a>
+              <figcaption>Gravemaker · Guard break</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/hellcoil3/venom-warrens.jpg" aria-haspopup="dialog" aria-label="View the Venom Warrens screenshot full size"><img src="assets/hellcoil3/venom-warrens.jpg" width="1120" height="630" alt="The Swarm Queen weapon in the shadowy green Venom Warrens" loading="lazy" decoding="async" /></a>
+              <figcaption>Venom Warrens · Swarm Queen</figcaption>
+            </figure>
+          </div>
+        </article>
+
         <article class="post hellcoil-feature reveal" id="post-hellcoil" aria-labelledby="post-hellcoil-title">
           <div class="post-copy">
             <div class="post-meta">
@@ -2282,13 +2321,14 @@
               <span class="meta-dot hide-sm" aria-hidden="true"></span>
               <span>AI coding experiment</span>
             </div>
-            <h3 id="post-hellcoil-title">Hellcoil <span class="serif hellcoil-accent">in under 1 MB.</span></h3>
+            <h3 id="post-hellcoil-title">Hellcoil II <span class="serif hellcoil-accent">in under 1 MB.</span></h3>
             <p>I challenged Opus 5.6 to make a visually impressive game under 1 MB, with raid-lite encounters and roguelike mechanics. <strong>I’m so impressed!</strong></p>
             <div class="hellcoil-badges" aria-label="Game features">
               <span>10 rooms</span><span>5 evolving weapons</span><span>Procedural 3D graphics</span><span>&lt; 1 MB</span>
             </div>
             <a class="btn btn-primary" href="https://hellcoil.vercel.app/" target="_blank" rel="noopener noreferrer">Play Hellcoil <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
             <p style="font-size:13px;margin-top:15px">On mobile? Try the Tech Demo to see the game in action.</p>
+            <a class="hellcoil-series-link" href="#post-hellcoil-iii">Explore Hellcoil III, the isometric RPG <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
           </div>
           <div class="hellcoil-gallery" aria-label="Actual Hellcoil gameplay screenshots">
             <figure>
@@ -2454,13 +2494,27 @@
         </div>
 
         <div class="app-grid">
+          <article class="app reveal" data-cat="game" style="--c1:#59412b;--c2:#e9c985;--glow:rgba(217,164,65,.32);--d:0s">
+            <div class="app-top">
+              <div class="app-icon" aria-hidden="true"><img class="hellcoil-iii-icon" src="images/hellcoil3-cover.jpg" width="480" height="270" alt="" decoding="async" loading="lazy" /></div>
+              <div class="badges"><span class="badge badge-free">Free browser game</span></div>
+            </div>
+            <p class="app-tag">Game · Action RPG</p>
+            <h3 class="app-name"><a class="stretched" href="https://hellcoil3.vercel.app/" target="_blank" rel="noopener noreferrer">Hellcoil III</a></h3>
+            <p class="app-desc">An isometric soulslike roguelite featuring deliberate melee combat, evolving weapons, armour synergies and ten varied areas.</p>
+            <div class="app-foot">
+              <span class="foot-note">Play in browser · PC first</span>
+              <span class="go" aria-hidden="true"><svg class="icon"><use href="#i-arrow-up-right" /></svg></span>
+            </div>
+          </article>
+
           <article class="app reveal" data-cat="game" style="--c1:#8e1715;--c2:#ff7041;--glow:rgba(255,70,32,.32);--d:0s">
             <div class="app-top">
               <div class="app-icon" aria-hidden="true"><img src="assets/icons/hellcoil.webp" width="192" height="192" alt="" decoding="async" /></div>
               <div class="badges"><span class="badge badge-free">Free browser game</span></div>
             </div>
             <p class="app-tag">Game · FPS</p>
-            <h3 class="app-name"><a class="stretched" href="https://hellcoil.vercel.app/" target="_blank" rel="noopener noreferrer">Hellcoil</a></h3>
+            <h3 class="app-name"><a class="stretched" href="https://hellcoil.vercel.app/" target="_blank" rel="noopener noreferrer">Hellcoil II</a></h3>
             <p class="app-desc">A visually ambitious, sub-1 MB roguelike FPS with raid-lite encounters, evolving weapons and ten distinct rooms.</p>
             <div class="app-foot">
               <span class="foot-note">Play in browser</span>
