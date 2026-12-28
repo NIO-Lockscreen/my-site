@@ -2090,6 +2090,15 @@
     .hellcoil-lightbox-close { display: grid; place-items: center; margin: 0 0 10px auto; width: 44px; height: 44px; border: 1px solid #ffffff40; border-radius: 50%; color: #fff; background: #202025; cursor: pointer; font: 28px/1 system-ui,sans-serif; }
     .hellcoil-lightbox-close:hover { background: #3c3031; }
     .hellcoil-lightbox-close:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
+    .hellcoil-lightbox-stage { position: relative; display: grid; place-items: center; }
+    .hellcoil-lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #ffffff60; border-radius: 50%; color: #fff; background: rgba(22,22,28,.88); cursor: pointer; font: 32px/1 system-ui,sans-serif; box-shadow: 0 4px 18px #0008; }
+    .hellcoil-lightbox-nav[hidden] { display: none; }
+    .hellcoil-lightbox-prev { left: 10px; }
+    .hellcoil-lightbox-next { right: 10px; }
+    .hellcoil-lightbox-nav:hover { background: #3c3031; }
+    .hellcoil-lightbox-nav:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
+    .hellcoil-lightbox-count { color: #bbb; margin-left: 8px; white-space: nowrap; }
+    @media(max-width: 520px) { .hellcoil-lightbox-nav { width: 44px; height: 44px; } .hellcoil-lightbox-prev { left: 5px; } .hellcoil-lightbox-next { right: 5px; } }
     html.hellcoil-lightbox-open { overflow: hidden; }
 
     .hellcoil-feature + .hellcoil-feature, .hellcoil-feature + .patch { margin-top: 18px; }
@@ -3753,31 +3762,55 @@
 
   <dialog class="hellcoil-lightbox" id="hellcoil-lightbox" aria-label="Hellcoil screenshot">
     <button type="button" class="hellcoil-lightbox-close" aria-label="Close screenshot" autofocus>×</button>
-    <figure>
-      <img alt="" />
-      <figcaption></figcaption>
-    </figure>
+    <div class="hellcoil-lightbox-stage">
+      <button type="button" class="hellcoil-lightbox-nav hellcoil-lightbox-prev" aria-label="Previous screenshot">‹</button>
+      <figure>
+        <img alt="" />
+        <figcaption aria-live="polite"><span class="hellcoil-lightbox-caption"></span><span class="hellcoil-lightbox-count"></span></figcaption>
+      </figure>
+      <button type="button" class="hellcoil-lightbox-nav hellcoil-lightbox-next" aria-label="Next screenshot">›</button>
+    </div>
   </dialog>
   <script>
     (() => {
       const dialog = document.getElementById('hellcoil-lightbox');
       if (typeof dialog.showModal !== 'function') return;
       const image = dialog.querySelector('img');
-      const caption = dialog.querySelector('figcaption');
-      let opener = null;
+      const caption = dialog.querySelector('.hellcoil-lightbox-caption');
+      const count = dialog.querySelector('.hellcoil-lightbox-count');
+      const prev = dialog.querySelector('.hellcoil-lightbox-prev');
+      const next = dialog.querySelector('.hellcoil-lightbox-next');
+      let opener = null, gallery = [], current = 0;
+      function show(index) {
+        if (!gallery.length) return;
+        current = (index + gallery.length) % gallery.length;
+        const link = gallery[current];
+        image.src = link.href;
+        image.alt = link.querySelector('img').alt;
+        caption.textContent = link.closest('figure').querySelector('figcaption').textContent;
+        count.textContent = (current + 1) + ' / ' + gallery.length;
+        prev.hidden = next.hidden = gallery.length < 2;
+      }
       document.querySelectorAll('.hellcoil-gallery a').forEach(link => {
         link.addEventListener('click', event => {
           if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
           event.preventDefault();
           opener = link;
-          image.src = link.href;
-          image.alt = link.querySelector('img').alt;
-          caption.textContent = link.closest('figure').querySelector('figcaption').textContent;
+          gallery = Array.from(link.closest('.hellcoil-gallery').querySelectorAll('a'));
+          show(gallery.indexOf(link));
           dialog.showModal();
           document.documentElement.classList.add('hellcoil-lightbox-open');
         });
       });
-      dialog.querySelector('button').addEventListener('click', () => dialog.close());
+      prev.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      dialog.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+        }
+      });
+      dialog.querySelector('.hellcoil-lightbox-close').addEventListener('click', () => dialog.close());
       dialog.addEventListener('click', event => {
         if (event.target === dialog) {
           const rect = dialog.getBoundingClientRect();
@@ -3789,6 +3822,9 @@
         image.removeAttribute('src');
         if (opener) opener.focus({ preventScroll: true });
         opener = null;
+        gallery = [];
+        current = 0;
+        caption.textContent = count.textContent = '';
       });
     })();
   </script>
