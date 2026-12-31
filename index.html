@@ -2079,6 +2079,8 @@
     .hellcoil-gallery a { display: block; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #130e10; cursor: zoom-in; }
     .hellcoil-gallery a:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
     .hellcoil-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+    .hellcoil-trailer { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: contain; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #130e10; }
+    .hellcoil-trailer:focus-visible { outline: 2px solid #e9c985; outline-offset: 3px; }
     .hellcoil-gallery figcaption { font-size: 11.5px; color: var(--faint); margin: 5px 2px 0; }
 
     /* Full-size screenshots stay on the page. Native dialog supplies focus trapping and Escape. */
@@ -2338,10 +2340,13 @@
             <a class="btn btn-primary" href="https://hellcoil3.vercel.app/" target="_blank" rel="noopener noreferrer">Play Hellcoil III <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
             <p style="font-size:13px;margin-top:15px">Built for PC with keyboard, mouse and gamepad support. Mobile play requires a controller or keyboard.</p>
           </div>
-          <div class="hellcoil-gallery" aria-label="Actual Hellcoil III screenshots">
+          <div class="hellcoil-gallery" aria-label="Hellcoil III gameplay trailer and screenshots">
             <figure>
-              <a href="assets/hellcoil3/title-screen.png" aria-haspopup="dialog" aria-label="View Main menu · At the bonfire full size"><img src="assets/hellcoil3/title-screen.png" width="2047" height="1151" alt="Hellcoil III title screen, with a golden-armoured warrior beside the bonfire." loading="lazy" decoding="async" /></a>
-              <figcaption>Main menu · At the bonfire</figcaption>
+              <video class="hellcoil-trailer" width="1280" height="720" controls playsinline preload="none" poster="assets/hellcoil3/trailer-poster.jpg" aria-label="Hellcoil III gameplay trailer">
+                <source src="assets/hellcoil3/gameplay-trailer.mp4" type="video/mp4" />
+                Your browser does not support embedded video.
+              </video>
+              <figcaption>Gameplay trailer · Preview of the upcoming update</figcaption>
             </figure>
             <figure>
               <a href="assets/hellcoil3/weapon-podiums.png" aria-haspopup="dialog" aria-label="View The Last Straw · Weapon collection full size"><img src="assets/hellcoil3/weapon-podiums.png" width="2047" height="1140" alt="The golden Thresher armour and glowing weapon podiums in Refuge." loading="lazy" decoding="async" /></a>
