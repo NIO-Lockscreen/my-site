@@ -2135,17 +2135,23 @@
       text-wrap: balance;
     }
     .download-milestone .milestone-number { color: #d6b9ff; font-weight: 800; }
-    .milestone-spray { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .milestone-spray {
+      position: fixed; inset: 0; pointer-events: none; z-index: 120;
+      overflow: hidden; contain: strict;
+    }
     .milestone-spray i {
-      position: absolute; left: 50%; top: 72%; width: var(--w); height: var(--h);
-      background: var(--color); border-radius: 2px; opacity: 0;
-      animation: milestone-spray 1.35s var(--delay) both;
+      position: absolute; left: var(--ox); top: var(--oy); width: var(--w); height: var(--h);
+      background: var(--color); border-radius: 1.5px; opacity: 0;
+      will-change: transform, opacity;
+      animation: milestone-spray var(--duration) var(--delay) both;
     }
     @keyframes milestone-spray {
-      0% { opacity: 0; transform: translate(-50%, 0) scale(.4); }
-      8% { opacity: .95; }
-      44% { opacity: .95; transform: translate(var(--xmid), var(--ymid)) rotate(var(--r1)); }
-      100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r2)); }
+      0% { opacity: 0; transform: translate(0, 0) scale(.25); animation-timing-function: cubic-bezier(.12,.75,.25,1); }
+      3% { opacity: 1; }
+      24% { opacity: 1; transform: translate(var(--apexx), var(--apexy)) rotate(var(--r1)) scale(1); animation-timing-function: ease-in; }
+      62% { opacity: 1; transform: translate(var(--midx), var(--midy)) rotate(var(--r2)); animation-timing-function: linear; }
+      88% { opacity: .9; }
+      100% { opacity: 0; transform: translate(var(--endx), var(--endy)) rotate(var(--r3)); }
     }
     @media (prefers-reduced-motion: reduce) { .milestone-spray { display: none; } }
   </style>
@@ -3033,12 +3039,12 @@
     })();
 
 
-    // A single small celebration per browser, when the milestone is reached by scrolling.
+    // A single celebratory burst per browser, when the milestone is reached by scrolling.
     (() => {
       const milestone = document.getElementById('download-milestone');
       if (!milestone) return;
       const spray = milestone.querySelector('.milestone-spray');
-      const key = 'davis-d-app-downloads-1000-celebrated';
+      const key = 'davis-d-app-downloads-1000-celebrated-v2';
       let done = false;
       let observer;
       try { done = localStorage.getItem(key) === '1'; } catch (_) {}
@@ -3055,22 +3061,36 @@
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const colors = ['#b98cff','#e05cff','#ff9cbd','#ffc29e','#3ee6a6','#f5f3ff'];
         const frag = document.createDocumentFragment();
-        const spread = Math.min(rect.width * .46, 390);
-        for (let i = 0; i < 42; i++) {
+        // Launch from the card, but render in a viewport overlay so pieces
+        // can fly far beyond its border and fall across the rest of the page.
+        document.body.appendChild(spray);
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const launchY = Math.min(height - 28, Math.max(28, rect.top + rect.height * .48));
+        const count = width < 600 ? 92 : 144;
+        for (let i = 0; i < count; i++) {
           const bit = document.createElement('i');
-          const velocity = (Math.random() * 2 - 1) * spread;
-          const lift = 35 + Math.random() * 76;
-          const spin = (Math.random() * 2 - 1) * 480;
-          const vars = {'--w': (3 + Math.random()*4)+'px', '--h': (5 + Math.random()*5)+'px',
-            '--color': colors[i % colors.length], '--delay': Math.random()*.12+'s',
-            '--xmid': velocity*.62+'px', '--ymid': -lift+'px',
-            '--x': velocity+'px', '--y': 35+Math.random()*55+'px',
-            '--r1': spin*.5+'deg', '--r2': spin+'deg'};
+          const side = i % 2 === 0 ? -1 : 1;
+          const launchX = rect.left + rect.width * (.5 + side * (.08 + Math.random() * .14));
+          const endX = side < 0 ? Math.random()*width*.52 : width*(.48 + Math.random()*.52);
+          const dx = endX - launchX;
+          const lift = Math.min(height*.56, 125 + Math.random()*height*.38);
+          const spin = (Math.random()*2-1) * 860;
+          const fall = height-launchY+50+Math.random()*90;
+          const vars = {
+            '--ox': launchX+'px','--oy': launchY+'px',
+            '--w': (4+Math.random()*5)+'px','--h': (7+Math.random()*8)+'px',
+            '--color': colors[i % colors.length], '--delay': Math.random()*.13+'s',
+            '--duration': (2.45+Math.random()*.85)+'s',
+            '--apexx': dx*.70+'px','--apexy': -lift+'px',
+            '--midx': dx*.93+'px','--midy': (fall*.35 - lift*.12)+'px',
+            '--endx': dx+'px','--endy': fall+'px',
+            '--r1': spin*.28+'deg','--r2': spin*.68+'deg','--r3': spin+'deg'};
           Object.entries(vars).forEach(([name, value]) => bit.style.setProperty(name, value));
           frag.appendChild(bit);
         }
         spray.appendChild(frag);
-        setTimeout(() => spray.replaceChildren(), 1550);
+        setTimeout(() => spray.remove(), 3550);
       };
       window.addEventListener('scroll', check, { passive: true });
       if ('IntersectionObserver' in window) {
