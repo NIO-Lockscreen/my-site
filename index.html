@@ -2114,6 +2114,40 @@
     @media(max-width: 850px) { .hellcoil-feature { grid-template-columns: 1fr; } .hellcoil-gallery { border-left: 0; border-top: 1px solid var(--line); } }
     @media(max-width: 520px) { .hellcoil-gallery { padding: 12px; gap: 8px; } .hellcoil-gallery figcaption { font-size: 10px; } .hellcoil-badges { margin: 16px 0 20px; } }
 
+
+    /* ---------- App download milestone ---------- */
+    .download-milestone { margin: clamp(28px, 5vw, 60px) auto 0; }
+    .download-milestone-inner {
+      position: relative; isolation: isolate; overflow: hidden;
+      padding: clamp(25px, 4vw, 44px) clamp(18px, 5vw, 44px);
+      text-align: center; border: 1px solid rgba(185,140,255,.24);
+      border-radius: 22px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(162,104,255,.12), transparent 75%), var(--surface);
+    }
+    .download-milestone .milestone-copy { position: relative; z-index: 1; }
+    .download-milestone .milestone-label {
+      color: var(--violet); font-size: 11px; font-weight: 750;
+      letter-spacing: .16em; text-transform: uppercase; margin-bottom: 7px;
+    }
+    .download-milestone .milestone-title {
+      font-size: clamp(23px, 3.5vw, 38px); line-height: 1.23;
+      font-weight: 650; letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .download-milestone .milestone-number { color: #d6b9ff; font-weight: 800; }
+    .milestone-spray { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .milestone-spray i {
+      position: absolute; left: 50%; top: 72%; width: var(--w); height: var(--h);
+      background: var(--color); border-radius: 2px; opacity: 0;
+      animation: milestone-spray 1.35s var(--delay) both;
+    }
+    @keyframes milestone-spray {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(.4); }
+      8% { opacity: .95; }
+      44% { opacity: .95; transform: translate(var(--xmid), var(--ymid)) rotate(var(--r1)); }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r2)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .milestone-spray { display: none; } }
   </style>
 </head>
 <body>
@@ -2284,6 +2318,18 @@
         </div>
       </div>
     </div>
+
+
+    <!-- App download milestone: above featured games -->
+    <aside class="download-milestone wrap" aria-labelledby="app-download-milestone">
+      <div class="download-milestone-inner" id="download-milestone">
+        <div class="milestone-copy">
+          <p class="milestone-label">A little milestone</p>
+          <h2 class="milestone-title" id="app-download-milestone">Thank you for over <span class="milestone-number">1,000</span> app downloads!</h2>
+        </div>
+        <div class="milestone-spray" aria-hidden="true"></div>
+      </div>
+    </aside>
 
     <!-- ============ NEWS ============ -->
     <section class="section" id="news" aria-labelledby="news-title">
@@ -2984,6 +3030,54 @@
           });
         });
       });
+    })();
+
+
+    // A single small celebration per browser, when the milestone is reached by scrolling.
+    (() => {
+      const milestone = document.getElementById('download-milestone');
+      if (!milestone) return;
+      const spray = milestone.querySelector('.milestone-spray');
+      const key = 'davis-d-app-downloads-1000-celebrated';
+      let done = false;
+      let observer;
+      try { done = localStorage.getItem(key) === '1'; } catch (_) {}
+      if (done) return;
+      const check = () => {
+        if (done || window.scrollY < 24) return;
+        const rect = milestone.getBoundingClientRect();
+        const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+        if (visible < Math.min(rect.height * .65, 100)) return;
+        done = true;
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+        window.removeEventListener('scroll', check);
+        if (observer) observer.disconnect();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const colors = ['#b98cff','#e05cff','#ff9cbd','#ffc29e','#3ee6a6','#f5f3ff'];
+        const frag = document.createDocumentFragment();
+        const spread = Math.min(rect.width * .46, 390);
+        for (let i = 0; i < 42; i++) {
+          const bit = document.createElement('i');
+          const velocity = (Math.random() * 2 - 1) * spread;
+          const lift = 35 + Math.random() * 76;
+          const spin = (Math.random() * 2 - 1) * 480;
+          const vars = {'--w': (3 + Math.random()*4)+'px', '--h': (5 + Math.random()*5)+'px',
+            '--color': colors[i % colors.length], '--delay': Math.random()*.12+'s',
+            '--xmid': velocity*.62+'px', '--ymid': -lift+'px',
+            '--x': velocity+'px', '--y': 35+Math.random()*55+'px',
+            '--r1': spin*.5+'deg', '--r2': spin+'deg'};
+          Object.entries(vars).forEach(([name, value]) => bit.style.setProperty(name, value));
+          frag.appendChild(bit);
+        }
+        spray.appendChild(frag);
+        setTimeout(() => spray.replaceChildren(), 1550);
+      };
+      window.addEventListener('scroll', check, { passive: true });
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(check, { threshold: [0, .65, 1] });
+        observer.observe(milestone);
+      }
+      check();
     })();
 
     // ---------- Transparent Mode ----------
