@@ -2076,6 +2076,8 @@
     .hellcoil-gallery { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-content: center; padding: clamp(14px,2.4vw,28px); border-left: 1px solid var(--line); }
     .hellcoil-gallery figure { min-width: 0; margin: 0; }
     .hellcoil-gallery figure:first-child { grid-column: 1/-1; }
+    .hellcoil-gallery--four { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    @media(max-width: 520px) { .hellcoil-gallery--four { grid-template-columns: repeat(2,minmax(0,1fr)); } .hellcoil-gallery--four figure:last-child { grid-column: 1/-1; } }
     .hellcoil-gallery a { display: block; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #130e10; cursor: zoom-in; }
     .hellcoil-gallery a:focus-visible { outline: 2px solid #ff815f; outline-offset: 3px; }
     .hellcoil-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
@@ -2360,18 +2362,22 @@
             <a class="btn btn-primary" href="https://hellcoil2.vercel.app/" target="_blank" rel="noopener noreferrer">Play Hellcoil II <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
             <p style="font-size:13px;margin-top:15px">On mobile? Try the Tech Demo to see the game in action.</p>
           </div>
-          <div class="hellcoil-gallery" aria-label="Actual Hellcoil gameplay screenshots">
+          <div class="hellcoil-gallery hellcoil-gallery--four" aria-label="Actual Hellcoil II gameplay screenshots">
             <figure>
-              <a href="assets/hellcoil/reliquary.webp" aria-haspopup="dialog" aria-label="View the Reliquary screenshot full size"><img src="assets/hellcoil/reliquary.webp" width="1120" height="630" alt="The Reliquary, with reflective stone floors, enemies and the evolved Gravemaker" loading="lazy" decoding="async" /></a>
+              <a href="assets/hellcoil/hellcoil2-ultra-reliquary.webp" aria-haspopup="dialog" aria-label="View the Reliquary screenshot full size"><img src="assets/hellcoil/hellcoil2-ultra-reliquary.webp" width="1920" height="1080" alt="The Reliquary, with reflective stone floors, enemies and the evolved Gravemaker" loading="lazy" decoding="async" /></a>
               <figcaption>The Reliquary · Gravemaker</figcaption>
             </figure>
             <figure>
-              <a href="assets/hellcoil/drowned-choir.webp" aria-haspopup="dialog" aria-label="View the Drowned Choir screenshot full size"><img src="assets/hellcoil/drowned-choir.webp" width="1280" height="720" alt="The Drowned Choir, featuring blue illumination and the Swarm Queen" loading="lazy" decoding="async" /></a>
+              <a href="assets/hellcoil/hellcoil2-ultra-drowned-choir.webp" aria-haspopup="dialog" aria-label="View the Drowned Choir screenshot full size"><img src="assets/hellcoil/hellcoil2-ultra-drowned-choir.webp" width="1920" height="1080" alt="The Drowned Choir, featuring glowing soul glyphs and the Swarm Queen" loading="lazy" decoding="async" /></a>
               <figcaption>The Drowned Choir</figcaption>
             </figure>
             <figure>
-              <a href="assets/hellcoil/glyph-vault.webp" aria-haspopup="dialog" aria-label="View the Glyph Vault screenshot full size"><img src="assets/hellcoil/glyph-vault.webp" width="1280" height="720" alt="The Glyph Vault, with golden Black Dawn weapon and varied enemies" loading="lazy" decoding="async" /></a>
+              <a href="assets/hellcoil/hellcoil2-ultra-glyph-vault.webp" aria-haspopup="dialog" aria-label="View the Glyph Vault screenshot full size"><img src="assets/hellcoil/hellcoil2-ultra-glyph-vault.webp" width="1920" height="1080" alt="The Glyph Vault, with the golden Black Dawn weapon and a glowing glyph-based challenge" loading="lazy" decoding="async" /></a>
               <figcaption>The Glyph Vault</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/hellcoil/hellcoil2-ultra-ossuarch.webp" aria-haspopup="dialog" aria-label="View The Risen Ossuarch screenshot full size"><img src="assets/hellcoil/hellcoil2-ultra-ossuarch.webp" width="1920" height="1080" alt="The Risen Ossuarch, the final boss, towering above the evolved Black Dawn weapon" loading="lazy" decoding="async" /></a>
+              <figcaption>The Risen Ossuarch · Final boss</figcaption>
             </figure>
           </div>
         </article>
@@ -2393,7 +2399,7 @@
             <p style="font-size:13px;margin-top:15px">Built for PC with keyboard, mouse and gamepad support. Mobile play requires a controller or keyboard.</p>
             <a class="hellcoil-series-link" href="https://hellcoil.vercel.app/" target="_blank" rel="noopener noreferrer">Explore the Hellcoil series &amp; its engine <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a>
           </div>
-          <div class="hellcoil-gallery" aria-label="Hellcoil III gameplay trailer and screenshots">
+          <div class="hellcoil-gallery hellcoil-gallery--four" aria-label="Hellcoil III gameplay trailer and screenshots">
             <figure>
               <video class="hellcoil-trailer" width="1280" height="720" controls playsinline preload="none" poster="assets/hellcoil3/new-pilgrimage-poster.jpg" aria-label="Hellcoil III: A New Pilgrimage gameplay trailer">
                 <source src="assets/hellcoil3/new-pilgrimage-trailer.mp4" type="video/mp4" />
@@ -2408,6 +2414,10 @@
             <figure>
               <a href="assets/hellcoil3/puxur-refuge.png" aria-haspopup="dialog" aria-label="View PuXür · Black Dawn full size"><img src="assets/hellcoil3/puxur-refuge.png" width="2048" height="1145" alt="The merchant PuXür beside a bonfire on a snowy stone platform." loading="lazy" decoding="async" /></a>
               <figcaption>PuXür · Black Dawn</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/hellcoil3/ballast-miniboss.webp" aria-haspopup="dialog" aria-label="View Ballast, the Drowned Saint screenshot full size"><img src="assets/hellcoil3/ballast-miniboss.webp" width="1920" height="1080" alt="Ballast, the Drowned Saint miniboss, unleashing a wide fiery attack in the Venom Warrens" loading="lazy" decoding="async" /></a>
+              <figcaption>Ballast · The Drowned Saint (miniboss)</figcaption>
             </figure>
           </div>
         </article>
